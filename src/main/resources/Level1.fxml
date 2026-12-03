@@ -22,29 +22,29 @@
     </rowConstraints>
     <children>
         <Pane fx:id="levelTimePane" prefHeight="37.0" prefWidth="332.0" style="-fx-background-color: #4A7FB5;" GridPane.columnSpan="2">
-         <opaqueInsets>
-            <Insets right="3.0" />
-         </opaqueInsets>
-         <GridPane.margin>
-            <Insets bottom="2.0" right="2.0" />
-         </GridPane.margin>
-         <padding>
-            <Insets right="2.0" />
-         </padding></Pane>
+            <opaqueInsets>
+                <Insets right="3.0" />
+            </opaqueInsets>
+            <GridPane.margin>
+                <Insets bottom="2.0" right="2.0" />
+            </GridPane.margin>
+            <padding>
+                <Insets right="2.0" />
+            </padding></Pane>
         <HBox alignment="CENTER_LEFT" spacing="8.0" style="-fx-background-color: #4A7FB5;" GridPane.columnSpan="2" GridPane.rowIndex="4">
             <children>
                 <Label prefHeight="39.0" prefWidth="71.0" text="Laser :" textFill="#f8f9fa">
                     <font>
                         <Font name="Arial Bold" size="17.0" />
                     </font>
-               <HBox.margin>
-                  <Insets left="15.0" />
-               </HBox.margin>
+                    <HBox.margin>
+                        <Insets left="15.0" />
+                    </HBox.margin>
                 </Label>
                 <Slider fx:id="angleSlider" majorTickUnit="90.0" max="360.0" minorTickCount="8" prefHeight="27.0" prefWidth="179.0" showTickMarks="true" HBox.hgrow="ALWAYS">
-               <HBox.margin>
-                  <Insets top="8.0" />
-               </HBox.margin></Slider>
+                    <HBox.margin>
+                        <Insets top="8.0" />
+                    </HBox.margin></Slider>
                 <Label fx:id="angleLabel" alignment="CENTER" prefHeight="35.0" prefWidth="70.0" text="0.0°" textFill="WHITE">
                     <font>
                         <Font name="Arial Bold" size="17.0" />
@@ -56,9 +56,9 @@
             <padding>
                 <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
             </padding>
-         <GridPane.margin>
-            <Insets />
-         </GridPane.margin>
+            <GridPane.margin>
+                <Insets />
+            </GridPane.margin>
         </ListView>
         <Button fx:id="playButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#startLight" onMouseEntered="#enterPlayButton" onMouseExited="#exitPlayButton" style="-fx-background-color: #76d166;" text="PLAY" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="CENTER">
             <font>
@@ -90,23 +90,32 @@
             <font>
                 <Font name="Arial Black" size="18.0" />
             </font>
-         <GridPane.margin>
-            <Insets bottom="2.0" />
-         </GridPane.margin>
+            <GridPane.margin>
+                <Insets bottom="2.0" />
+            </GridPane.margin>
         </Label>
         <Pane fx:id="placementPane" prefHeight="314.0" prefWidth="255.0" GridPane.columnSpan="2" GridPane.rowIndex="1" GridPane.rowSpan="3">
             <children>
                 <Canvas fx:id="canvas" height="350.0" width="350.0" />
                 <Circle fx:id="photon" fill="YELLOW" mouseTransparent="true" radius="5.0" stroke="BLACK" visible="false" />
-            <Rectangle fx:id="obstacle" arcHeight="1.0" arcWidth="5.0" fill="#2d2f30" height="152.0" layoutX="165.0" stroke="#5e5959" strokeLineJoin="ROUND" width="20.0" />
-            <Rectangle fx:id="mirror" arcHeight="5.0" arcWidth="5.0" fill="#869eb4" height="79.0" layoutX="74.0" layoutY="64.0" stroke="#666161" strokeType="INSIDE" width="5.0" />
+                <Rectangle fx:id="obstacle" arcHeight="1.0" arcWidth="5.0" fill="#2d2f30" height="152.0" layoutX="165.0" stroke="#5e5959" strokeLineJoin="ROUND" width="20.0" />
+                <Rectangle fx:id="mirror" arcHeight="5.0" arcWidth="5.0" fill="#869eb4" height="79.0" layoutX="74.0" layoutY="64.0" stroke="#666161" strokeType="INSIDE" width="5.0" />
             </children>
         </Pane>
-      <Button fx:id="returnButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#returnToLevelSelect" onMouseEntered="#enterReturnButton" onMouseExited="#exitReturnButton" prefHeight="30.0" prefWidth="122.0" style="-fx-background-color: #82a7dc;" text="RETURN" textFill="WHITE" GridPane.columnIndex="2" GridPane.rowIndex="4">
-         <font>
-            <Font name="Arial Bold" size="12.0" />
-         </font>
-      </Button>
+        <HBox spacing="5.0" GridPane.columnIndex="2" GridPane.rowIndex="4">
+            <children>
+                <Button fx:id="returnButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#returnToLevelSelect" onMouseEntered="#enterReturnButton" onMouseExited="#exitReturnButton" prefHeight="30.0" prefWidth="74.0" style="-fx-background-color: #82a7dc;" text="RETURN" textFill="WHITE" HBox.hgrow="ALWAYS">
+                    <font>
+                        <Font name="Arial Bold" size="12.0" />
+                    </font>
+                </Button>
+                <Button fx:id="nextButton" disable="true" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#nextLevelAlert" onMouseEntered="#enterNextButton" onMouseExited="#exitNextButton" prefHeight="30.0" prefWidth="74.0" style="-fx-background-color: #4A7FB5;" text="NEXT" textFill="WHITE" HBox.hgrow="ALWAYS">
+                    <font>
+                        <Font name="Arial Bold" size="12.0" />
+                    </font>
+                </Button>
+            </children>
+        </HBox>
     </children>
     <opaqueInsets>
         <Insets />

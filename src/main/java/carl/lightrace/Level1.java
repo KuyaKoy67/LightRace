@@ -32,6 +32,7 @@ public class Level1 implements Initializable {
     @FXML private Button playButton;
     @FXML private Button resetButton;
     @FXML private Button returnButton;
+    @FXML private Button nextButton;
     @FXML private Slider angleSlider;
     @FXML private Label angleLabel;
     @FXML private ListView<String> toolBoxListView;
@@ -53,6 +54,7 @@ public class Level1 implements Initializable {
     private List<Point2D> beamPath = null;
     private BeamAnimator animator;
     private double laserAngle;
+    private boolean levelCompleted = false;
 
     public static void setLevel(int index) {
         levelSystem.setCurrentLevelIndex(index);
@@ -284,6 +286,7 @@ public class Level1 implements Initializable {
 
         playButton.setDisable(false);
         angleSlider.setDisable(false);
+        nextButton.setDisable(!levelCompleted);
         levelLabel.setText("Level : " + levelSystem.getCurrentLevel().getLevelNumber());
         updateAngleDisplay();
         changed();
@@ -354,6 +357,9 @@ public class Level1 implements Initializable {
 
                         if (goalReached) {
                             timeLabel.setText(String.format("Goal! %.2fs", elapsed));
+                            levelCompleted = true;
+                            nextButton.setDisable(false);
+                            askNextLevel();
                         } else if (blocked) {
                             timeLabel.setText(String.format("Blocked %.2fs", elapsed));
                         } else if (bounceError != null) {
@@ -376,7 +382,57 @@ public class Level1 implements Initializable {
 
     @FXML
     void returnToLevelSelect(MouseEvent e) throws IOException {
+        if (animator != null) {
+            animator.stop();
+        }
         App.setRoot("LevelSelectWindow");
+    }
+
+    public void enterNextButton(MouseEvent mouseEvent) throws IOException {
+        nextButton.setStyle("-fx-background-color: #6fa3d8");
+    }
+
+    public void exitNextButton(MouseEvent mouseEvent) throws IOException {
+        nextButton.setStyle("-fx-background-color: #4A7FB5");
+    }
+
+    @FXML
+    void nextLevelAlert(ActionEvent e) {
+        askNextLevel();
+    }
+
+    private void askNextLevel() {
+        if (levelSystem.getCurrentIndex() >= levelSystem.getTotalLevels() - 1) {
+            showMessage("Congratulations, you finished the last level!");
+            return;
+        }
+
+        ButtonType yes = new ButtonType("Yes", ButtonBar.ButtonData.YES);
+        ButtonType no = new ButtonType("No", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Do you want to go to the next level?", yes, no);
+        alert.setTitle("Level complete");
+        alert.setHeaderText("Goal reached!");
+
+        alert.resultProperty().addListener((observable, oldResult, newResult) -> {
+            if (newResult == yes) {
+                goToNextLevel();
+            }
+        });
+        alert.show();
+    }
+
+    private void goToNextLevel() {
+        if (animator != null) {
+            animator.stop();
+        }
+        levelSystem.nextLevel();
+
+        try {
+            App.setRoot("Level1");
+        } catch (IOException ex) {
+            showMessage("Could not load the next level.");
+        }
     }
 
     private void showMessage(String message) {
