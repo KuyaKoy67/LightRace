@@ -14,7 +14,7 @@ public class BeamAnimator {
 
     public interface Listener {
         void onFrame(List<Point2D> drawn, double elapsed);
-        void onFinished(boolean goalReached, double elapsed);
+        void onFinished(boolean goalReached, boolean outOfBounds, double elapsed);
     }
 
     private final List<Point2D> path;
@@ -110,9 +110,11 @@ public class BeamAnimator {
         listener.onFrame(drawnPoints(head), elapsed);
 
         if (head.distance(goal) <= goalRadius) {
-            finish(true);
-        } else if (segment >= segmentLength.length || isOutsideGrid(head)) {
-            finish(false);
+            finish(true, false);
+        } else if (isOutsideGrid(head)) {
+            finish(false, true);
+        } else if (segment >= segmentLength.length) {
+            finish(false, false);
         }
     }
 
@@ -140,8 +142,8 @@ public class BeamAnimator {
         return p.getX() < 0 || p.getY() < 0 || p.getX() > GRID_SIZE || p.getY() > GRID_SIZE;
     }
 
-    private void finish(boolean goalReached) {
+    private void finish(boolean goalReached, boolean outOfBounds) {
         timer.stop();
-        listener.onFinished(goalReached, elapsed);
+        listener.onFinished(goalReached, outOfBounds, elapsed);
     }
 }
