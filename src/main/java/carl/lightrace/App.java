@@ -12,12 +12,11 @@ import static javafx.application.Application.launch;
 /**
  * JavaFX App
  */
-public class  App extends Application {
+public class App extends Application {
 
     private static Scene scene;
 
-    @Override
-    public void start(Stage stage) throws IOException {
+     public void start(Stage stage) throws IOException {
         scene = new Scene(loadFXML("LaunchWindow"), 525, 450);
         stage.setScene(scene);
         stage.setTitle("Light Race");
