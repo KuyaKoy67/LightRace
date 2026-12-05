@@ -8,7 +8,6 @@ import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -21,7 +20,6 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 
 public class Level1 implements Initializable {
@@ -32,11 +30,10 @@ public class Level1 implements Initializable {
     @FXML private Button playButton;
     @FXML private Button resetButton;
     @FXML private Button returnButton;
+    @FXML private Button nextButton;
     @FXML private Slider angleSlider;
     @FXML private Label angleLabel;
     @FXML private ListView<String> toolBoxListView;
-    @FXML private Rectangle mirror;
-    @FXML private Rectangle obstacle;
     @FXML private Pane placementPane;
 
     private static final double SCALE = 350.0 / 600.0;
@@ -46,13 +43,13 @@ public class Level1 implements Initializable {
     private final PhysicsEngine physicsEngine = new PhysicsEngine();
 
     private final List<Mirror> mirrors = new ArrayList<>();
-    private Obstacle wall;
     private Mirror dragged;
     private Point2D grabOffset;
 
     private List<Point2D> beamPath = null;
     private BeamAnimator animator;
     private double laserAngle;
+    private boolean levelCompleted = false;
 
     public static void setLevel(int index) {
         levelSystem.setCurrentLevelIndex(index);
@@ -84,18 +81,7 @@ public class Level1 implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        placementPane.getChildren().remove(mirror);
-
-        if (levelSystem.getCurrentLevel().getLevelNumber() == 1) {
-            Bounds b = obstacle.getBoundsInParent();
-            wall = new Obstacle(new Point2D((b.getMinX() + b.getWidth() / 2) / SCALE,
-                    (b.getMinY() + b.getHeight() / 2) / SCALE), b.getWidth() / SCALE, b.getHeight() / SCALE);
-            obstacle.setMouseTransparent(true);
-        } else {
-            placementPane.getChildren().remove(obstacle);
-        }
-
-        toolBoxListView.getItems().add("Straight Mirror");
+        syncToolbox();
         toolBoxListView.setOnDragDetected(e -> {
             if (toolBoxListView.getSelectionModel().isEmpty()) {
                 return;
@@ -160,6 +146,13 @@ public class Level1 implements Initializable {
         loadLevelUI();
     }
 
+    private void syncToolbox() {
+        toolBoxListView.getItems().clear();
+        if (levelSystem.getCurrentLevel().getAvailableTools().containsKey(mirrorTool)) {
+            toolBoxListView.getItems().add("Straight Mirror");
+        }
+    }
+
     private void placeMirror(double x, double y) {
         if (playButton.isDisable()) {
             return;
@@ -200,12 +193,14 @@ public class Level1 implements Initializable {
         others.remove(ignore);
         String error = PlacementValidator.validateMirror(m, levelSystem.getCurrentLevel(), others, List.of());
 
-        if (error == null && wall != null) {
-            for (int i = 0; i <= 10; i++) {   // sample points along the mirror
-                Point2D p = m.getStart().add(m.getEnd().subtract(m.getStart()).multiply(i / 10.0));
-                if (Math.abs(p.getX() - wall.getPosition().getX()) <= wall.getWidth() / 2
-                        && Math.abs(p.getY() - wall.getPosition().getY()) <= wall.getHeight() / 2) {
-                    return "The mirror cannot overlap the obstacle.";
+        if (error == null) {
+            for (Obstacle wall : levelSystem.getCurrentLevel().getInitialObstacles()) {
+                for (int i = 0; i <= 10; i++) {
+                    Point2D p = m.getStart().add(m.getEnd().subtract(m.getStart()).multiply(i / 10.0));
+                    if (Math.abs(p.getX() - wall.getPosition().getX()) <= wall.getWidth() / 2.0
+                            && Math.abs(p.getY() - wall.getPosition().getY()) <= wall.getHeight() / 2.0) {
+                        return "The mirror cannot overlap the obstacle.";
+                    }
                 }
             }
         }
@@ -284,13 +279,15 @@ public class Level1 implements Initializable {
 
         playButton.setDisable(false);
         angleSlider.setDisable(false);
+        nextButton.setDisable(!levelCompleted);
         levelLabel.setText("Level : " + levelSystem.getCurrentLevel().getLevelNumber());
         updateAngleDisplay();
         changed();
     }
 
     private List<Point2D> clipAtWall(List<Point2D> path) {
-        if (wall == null) {
+        List<Obstacle> obstacles = levelSystem.getCurrentLevel().getInitialObstacles();
+        if (obstacles.isEmpty()) {
             return path;
         }
 
@@ -303,11 +300,20 @@ public class Level1 implements Initializable {
             }
 
             Point2D dir = path.get(i + 1).subtract(a).multiply(1 / len);
-            double t = wall.intersect(a, dir);
+            double earliestT = len;
+            boolean hitWall = false;
 
-            if (t < len) {
+            for (Obstacle wall : obstacles) {
+                double t = wall.intersect(a, dir);
+                if (t < earliestT) {
+                    earliestT = t;
+                    hitWall = true;
+                }
+            }
+
+            if (hitWall) {
                 List<Point2D> clipped = new ArrayList<>(path.subList(0, i + 1));
-                clipped.add(a.add(dir.multiply(t)));
+                clipped.add(a.add(dir.multiply(earliestT)));
                 return clipped;
             }
         }
@@ -354,6 +360,9 @@ public class Level1 implements Initializable {
 
                         if (goalReached) {
                             timeLabel.setText(String.format("Goal! %.2fs", elapsed));
+                            levelCompleted = true;
+                            nextButton.setDisable(false);
+                            askNextLevel();
                         } else if (blocked) {
                             timeLabel.setText(String.format("Blocked %.2fs", elapsed));
                         } else if (bounceError != null) {
@@ -376,7 +385,57 @@ public class Level1 implements Initializable {
 
     @FXML
     void returnToLevelSelect(MouseEvent e) throws IOException {
+        if (animator != null) {
+            animator.stop();
+        }
         App.setRoot("LevelSelectWindow");
+    }
+
+    public void enterNextButton(MouseEvent mouseEvent) throws IOException {
+        nextButton.setStyle("-fx-background-color: #6fa3d8");
+    }
+
+    public void exitNextButton(MouseEvent mouseEvent) throws IOException {
+        nextButton.setStyle("-fx-background-color: #4A7FB5");
+    }
+
+    @FXML
+    void nextLevelAlert(ActionEvent e) {
+        askNextLevel();
+    }
+
+    private void askNextLevel() {
+        if (levelSystem.getCurrentIndex() >= levelSystem.getTotalLevels() - 1) {
+            showMessage("Congratulations, you finished the last level!");
+            return;
+        }
+
+        ButtonType yes = new ButtonType("Yes", ButtonBar.ButtonData.YES);
+        ButtonType no = new ButtonType("No", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Do you want to go to the next level?", yes, no);
+        alert.setTitle("Level complete");
+        alert.setHeaderText("Goal reached!");
+
+        alert.resultProperty().addListener((observable, oldResult, newResult) -> {
+            if (newResult == yes) {
+                goToNextLevel();
+            }
+        });
+        alert.show();
+    }
+
+    private void goToNextLevel() {
+        if (animator != null) {
+            animator.stop();
+        }
+        levelSystem.nextLevel();
+
+        try {
+            App.setRoot("Level1");
+        } catch (IOException ex) {
+            showMessage("Could not load the next level.");
+        }
     }
 
     private void showMessage(String message) {
@@ -401,6 +460,16 @@ public class Level1 implements Initializable {
         for (double g = 0; g <= 600; g += 50) {
             gc.strokeLine(g, 0, g, 600);
             gc.strokeLine(0, g, 600, g);
+        }
+
+        gc.setFill(Color.web("#2d2f30"));
+        gc.setStroke(Color.web("#5e5959"));
+        gc.setLineWidth(2);
+        for (Obstacle obs : level.getInitialObstacles()) {
+            double ox = obs.getPosition().getX() - obs.getWidth() / 2.0;
+            double oy = obs.getPosition().getY() - obs.getHeight() / 2.0;
+            gc.fillRect(ox, oy, obs.getWidth(), obs.getHeight());
+            gc.strokeRect(ox, oy, obs.getWidth(), obs.getHeight());
         }
 
         double r = level.getGoalRad();

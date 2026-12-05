@@ -22,8 +22,12 @@ public class LevelSystem {
      * Helper method to initialize the mirror-only levels for Build 1.
      */
     private void initializeMirrorOnlyLevels() {
+        // Level 1: Bounce under the top wall using 1 mirror
         List<Mirror> level1Mirrors = new ArrayList<>();
         List<ElementBlock> level1Blocks = new ArrayList<>();
+        List<Obstacle> level1Obstacles = List.of(
+                new Obstacle(new Point2D(300.0, 130.0), 34.3, 260.6)
+        );
         Map<String, Integer> level1Tools = new HashMap<>();
         level1Tools.put("StraightMirror", 1);
 
@@ -36,11 +40,16 @@ public class LevelSystem {
                 25.0,
                 level1Mirrors,
                 level1Blocks,
+                level1Obstacles,
                 level1Tools
         );
 
+        // Level 2: Bounce around the center barrier using 2 mirrors
         List<Mirror> level2Mirrors = new ArrayList<>();
         List<ElementBlock> level2Blocks = new ArrayList<>();
+        List<Obstacle> level2Obstacles = List.of(
+                new Obstacle(new Point2D(300.0, 200.0), 35.0, 260.0)
+        );
         Map<String, Integer> level2Tools = new HashMap<>();
         level2Tools.put("StraightMirror", 2);
 
@@ -53,13 +62,19 @@ public class LevelSystem {
                 25.0,
                 level2Mirrors,
                 level2Blocks,
+                level2Obstacles,
                 level2Tools
         );
 
+        // Level 3: Route through the preset 45-degree mirror around two barriers
         List<Mirror> level3Mirrors = new ArrayList<>();
-        level3Mirrors.add(new StraightMirror(new Point2D(300.0, 300.0),Math.PI / 4, 50.0));
+        level3Mirrors.add(new StraightMirror(new Point2D(300.0, 300.0), Math.PI / 4, 70.0));
 
         List<ElementBlock> level3Blocks = new ArrayList<>();
+        List<Obstacle> level3Obstacles = List.of(
+                new Obstacle(new Point2D(220.0, 150.0), 30.0, 220.0),
+                new Obstacle(new Point2D(380.0, 450.0), 30.0, 220.0)
+        );
         Map<String, Integer> level3Tools = new HashMap<>();
         level3Tools.put("StraightMirror", 2);
 
@@ -72,6 +87,7 @@ public class LevelSystem {
                 25.0,
                 level3Mirrors,
                 level3Blocks,
+                level3Obstacles,
                 level3Tools
         );
 
