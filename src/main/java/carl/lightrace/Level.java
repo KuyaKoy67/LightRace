@@ -20,6 +20,7 @@ public class Level {
     private double goalRad;
     private List<Mirror> initialMirrors;
     private List<ElementBlock> initialBlocks;
+    private List<Obstacle> initialObstacles;
     private Map<String, Integer> availableTools;
 
     public Level(int levelNumber, String title,
@@ -27,7 +28,7 @@ public class Level {
                  double sourceDirX, double sourceDirY,
                  double goalX, double goalY, double goalRadius,
                  List<Mirror> initialMirrors, List<ElementBlock> initialBlocks,
-                 Map<String, Integer> availableTools) {
+                 List<Obstacle> initialObstacles, Map<String, Integer> availableTools) {
 
         this.levelNumber = levelNumber;
         this.title = title;
@@ -49,6 +50,7 @@ public class Level {
 
         this.initialMirrors = initialMirrors != null ? List.copyOf(initialMirrors) : List.of();
         this.initialBlocks = initialBlocks != null ? List.copyOf(initialBlocks) : List.of();
+        this.initialObstacles = initialObstacles != null ? List.copyOf(initialObstacles) : List.of();
         this.availableTools = availableTools != null ? new HashMap<>(availableTools) : new HashMap<>();
     }
 
@@ -102,6 +104,14 @@ public class Level {
 
     public List<Mirror> getInitialMirrors() {
         return Collections.unmodifiableList(initialMirrors);
+    }
+
+    public List<ElementBlock> getInitialBlocks() {
+        return Collections.unmodifiableList(initialBlocks);
+    }
+
+    public List<Obstacle> getInitialObstacles() {
+        return Collections.unmodifiableList(initialObstacles);
     }
 
     public Map<String, Integer> getAvailableTools() {

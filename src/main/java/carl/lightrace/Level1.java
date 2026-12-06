@@ -8,8 +8,8 @@ import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
@@ -18,11 +18,13 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.TransferMode;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class Level1 implements Initializable {
     @FXML private Canvas canvas;
@@ -36,8 +38,6 @@ public class Level1 implements Initializable {
     @FXML private Slider angleSlider;
     @FXML private Label angleLabel;
     @FXML private ListView<String> toolBoxListView;
-    @FXML private Rectangle mirror;
-    @FXML private Rectangle obstacle;
     @FXML private Pane placementPane;
 
     private static final double SCALE = 350.0 / 600.0;
@@ -47,7 +47,6 @@ public class Level1 implements Initializable {
     private final PhysicsEngine physicsEngine = new PhysicsEngine();
 
     private final List<Mirror> mirrors = new ArrayList<>();
-    private Obstacle wall;
     private Mirror dragged;
     private Point2D grabOffset;
 
@@ -86,18 +85,7 @@ public class Level1 implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        placementPane.getChildren().remove(mirror);
-
-        if (levelSystem.getCurrentLevel().getLevelNumber() == 1) {
-            Bounds b = obstacle.getBoundsInParent();
-            wall = new Obstacle(new Point2D((b.getMinX() + b.getWidth() / 2) / SCALE,
-                    (b.getMinY() + b.getHeight() / 2) / SCALE), b.getWidth() / SCALE, b.getHeight() / SCALE);
-            obstacle.setMouseTransparent(true);
-        } else {
-            placementPane.getChildren().remove(obstacle);
-        }
-
-        toolBoxListView.getItems().add("Straight Mirror");
+        syncToolbox();
         toolBoxListView.setOnDragDetected(e -> {
             if (toolBoxListView.getSelectionModel().isEmpty()) {
                 return;
@@ -162,6 +150,44 @@ public class Level1 implements Initializable {
         loadLevelUI();
     }
 
+    private void syncToolbox() {
+        toolBoxListView.getItems().clear();
+        if (levelSystem.getCurrentLevel().getAvailableTools().containsKey(mirrorTool)) {
+            toolBoxListView.getItems().add("Straight Mirror");
+        }
+
+        // Show what the object looks like and how many are left, instead of its name.
+        toolBoxListView.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+
+                int total = levelSystem.getCurrentLevel().getAvailableTools().getOrDefault(mirrorTool, 0);
+                int left = Math.max(0, total - mirrors.size());
+
+                Line icon = new Line(0, 0, 60, 0);          // looks like the mirror on the grid
+                icon.setStroke(Color.GRAY);
+                icon.setStrokeWidth(6);
+
+                Label count = new Label("\u00d7 " + left);
+                count.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+                count.setTextFill(Color.BLACK);
+
+                HBox box = new HBox(14, icon, count);
+                box.setAlignment(Pos.CENTER_LEFT);
+                box.setOpacity(left == 0 ? 0.4 : 1.0);       // dim when none are left
+
+                setText(null);
+                setGraphic(box);
+            }
+        });
+    }
+
     private void placeMirror(double x, double y) {
         if (playButton.isDisable()) {
             return;
@@ -202,12 +228,14 @@ public class Level1 implements Initializable {
         others.remove(ignore);
         String error = PlacementValidator.validateMirror(m, levelSystem.getCurrentLevel(), others, List.of());
 
-        if (error == null && wall != null) {
-            for (int i = 0; i <= 10; i++) {   // sample points along the mirror
-                Point2D p = m.getStart().add(m.getEnd().subtract(m.getStart()).multiply(i / 10.0));
-                if (Math.abs(p.getX() - wall.getPosition().getX()) <= wall.getWidth() / 2
-                        && Math.abs(p.getY() - wall.getPosition().getY()) <= wall.getHeight() / 2) {
-                    return "The mirror cannot overlap the obstacle.";
+        if (error == null) {
+            for (Obstacle wall : levelSystem.getCurrentLevel().getInitialObstacles()) {
+                for (int i = 0; i <= 10; i++) {
+                    Point2D p = m.getStart().add(m.getEnd().subtract(m.getStart()).multiply(i / 10.0));
+                    if (Math.abs(p.getX() - wall.getPosition().getX()) <= wall.getWidth() / 2.0
+                            && Math.abs(p.getY() - wall.getPosition().getY()) <= wall.getHeight() / 2.0) {
+                        return "The mirror cannot overlap the obstacle.";
+                    }
                 }
             }
         }
@@ -235,6 +263,7 @@ public class Level1 implements Initializable {
     }
 
     private void changed() {
+        toolBoxListView.refresh();   // update the "how many left" count
         beamPath = null;
         photon.setVisible(false);
         timeLabel.setText("Time : 0.00s");
@@ -293,7 +322,8 @@ public class Level1 implements Initializable {
     }
 
     private List<Point2D> clipAtWall(List<Point2D> path) {
-        if (wall == null) {
+        List<Obstacle> obstacles = levelSystem.getCurrentLevel().getInitialObstacles();
+        if (obstacles.isEmpty()) {
             return path;
         }
 
@@ -306,11 +336,20 @@ public class Level1 implements Initializable {
             }
 
             Point2D dir = path.get(i + 1).subtract(a).multiply(1 / len);
-            double t = wall.intersect(a, dir);
+            double earliestT = len;
+            boolean hitWall = false;
 
-            if (t < len) {
+            for (Obstacle wall : obstacles) {
+                double t = wall.intersect(a, dir);
+                if (t < earliestT) {
+                    earliestT = t;
+                    hitWall = true;
+                }
+            }
+
+            if (hitWall) {
                 List<Point2D> clipped = new ArrayList<>(path.subList(0, i + 1));
-                clipped.add(a.add(dir.multiply(t)));
+                clipped.add(a.add(dir.multiply(earliestT)));
                 return clipped;
             }
         }
@@ -457,6 +496,16 @@ public class Level1 implements Initializable {
         for (double g = 0; g <= 600; g += 50) {
             gc.strokeLine(g, 0, g, 600);
             gc.strokeLine(0, g, 600, g);
+        }
+
+        gc.setFill(Color.web("#2d2f30"));
+        gc.setStroke(Color.web("#5e5959"));
+        gc.setLineWidth(2);
+        for (Obstacle obs : level.getInitialObstacles()) {
+            double ox = obs.getPosition().getX() - obs.getWidth() / 2.0;
+            double oy = obs.getPosition().getY() - obs.getHeight() / 2.0;
+            gc.fillRect(ox, oy, obs.getWidth(), obs.getHeight());
+            gc.strokeRect(ox, oy, obs.getWidth(), obs.getHeight());
         }
 
         double r = level.getGoalRad();
