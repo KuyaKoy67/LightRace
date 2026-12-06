@@ -15,21 +15,18 @@ public class LevelSystem {
     private int currentIndex = 0;
 
     public LevelSystem() {
-        initializeMirrorOnlyLevels();
+        initializeLevels();
     }
 
     /**
-     * Helper method to initialize the mirror-only levels for Build 1.
+     * Initializes Levels 1-3 (mirrors) and Levels 4-6 (grid-aligned refraction puzzles).
      */
-    private void initializeMirrorOnlyLevels() {
-        // All coordinates are on the 600 x 600 grid: (0, 0) top-left, (600, 600) bottom-right.
-
-        // Level 1: a tall wall hangs from the top between the source and the goal.
-        // Bounce the beam underneath it with 1 mirror.
+    private void initializeLevels() {
         List<Mirror> level1Mirrors = new ArrayList<>();
         List<ElementBlock> level1Blocks = new ArrayList<>();
         List<Obstacle> level1Obstacles = List.of(
-                new Obstacle(new Point2D(300.0, 157.0), 32.0, 238.0)
+                new Obstacle(new Point2D(300.0, 130.0), 34.3, 260.6),
+                new Obstacle(new Point2D(430.0, 470.0), 34.3, 260.6)
         );
         Map<String, Integer> level1Tools = new HashMap<>();
         level1Tools.put("StraightMirror", 1);
@@ -37,9 +34,9 @@ public class LevelSystem {
         Level level1 = new Level(
                 1,
                 "Straight Shot",
-                60.0, 230.0,
+                50.0, 200.0,
                 1.0, 0.0,
-                540.0, 230.0,
+                550.0, 200.0,
                 25.0,
                 level1Mirrors,
                 level1Blocks,
@@ -47,16 +44,12 @@ public class LevelSystem {
                 level1Tools
         );
 
-        // Level 2: source bottom-left, goal top-right. An L-shaped wall in the top-left,
-        // a wall down the middle and an L-shaped wall in the bottom-right.
+        // Level 2: a tall wall splits the grid and a shelf guards the goal. Needs 2 mirrors.
         List<Mirror> level2Mirrors = new ArrayList<>();
         List<ElementBlock> level2Blocks = new ArrayList<>();
         List<Obstacle> level2Obstacles = List.of(
-                new Obstacle(new Point2D(183.0, 52.0), 246.0, 30.0),    // top-left L, top bar
-                new Obstacle(new Point2D(75.0, 122.0), 30.0, 110.0),    // top-left L, side bar
-                new Obstacle(new Point2D(300.0, 249.5), 30.0, 237.0),   // middle wall
-                new Obstacle(new Point2D(528.0, 409.0), 30.0, 142.0),   // bottom-right L, side bar
-                new Obstacle(new Point2D(421.5, 465.0), 243.0, 30.0)    // bottom-right L, bottom bar
+                new Obstacle(new Point2D(300.0, 165.0), 35.0, 330.0),
+                new Obstacle(new Point2D(510.0, 200.0), 180.0, 30.0)
         );
         Map<String, Integer> level2Tools = new HashMap<>();
         level2Tools.put("StraightMirror", 2);
@@ -64,9 +57,9 @@ public class LevelSystem {
         Level level2 = new Level(
                 2,
                 "Corner Turn",
-                63.0, 548.0,
-                0.0, -1.0,
-                535.0, 131.0,
+                50.0, 350.0,
+                1.0, 0.0,
+                550.0, 50.0,
                 25.0,
                 level2Mirrors,
                 level2Blocks,
@@ -74,11 +67,6 @@ public class LevelSystem {
                 level2Tools
         );
 
-        // Level 3: a 5-lane zig-zag. Four long walls, each with a gap at alternating ends, split the grid
-        // into lanes. The beam must snake through every gap, turning 90 degrees at each corner.
-        // 8 corners = 5 preset mirrors + 3 of yours, so every mirror is needed.
-        //
-        // Place your mirrors at (540, 170), (60, 300) and (540, 430) and rotate them to 45 degrees.
         double presetLength = 70.0;
         List<Mirror> level3Mirrors = new ArrayList<>();
         level3Mirrors.add(new StraightMirror(new Point2D(540.0, 40.0), Math.PI / 4, presetLength));
@@ -89,10 +77,10 @@ public class LevelSystem {
 
         List<ElementBlock> level3Blocks = new ArrayList<>();
         List<Obstacle> level3Obstacles = List.of(
-                new Obstacle(new Point2D(240.0, 105.0), 480.0, 50.0),   // wall 1, gap on the right
-                new Obstacle(new Point2D(360.0, 235.0), 480.0, 50.0),   // wall 2, gap on the left
-                new Obstacle(new Point2D(240.0, 365.0), 480.0, 50.0),   // wall 3, gap on the right
-                new Obstacle(new Point2D(360.0, 495.0), 480.0, 50.0)    // wall 4, gap on the left
+                new Obstacle(new Point2D(240.0, 105.0), 480.0, 50.0),
+                new Obstacle(new Point2D(360.0, 235.0), 480.0, 50.0),
+                new Obstacle(new Point2D(240.0, 365.0), 480.0, 50.0),
+                new Obstacle(new Point2D(360.0, 495.0), 480.0, 50.0)
         );
         Map<String, Integer> level3Tools = new HashMap<>();
         level3Tools.put("StraightMirror", 3);
@@ -110,9 +98,88 @@ public class LevelSystem {
                 level3Tools
         );
 
+        // Level 4: "The Sunken Basin" — Water (n = 1.33) sits flush between two staggered grid walls
+        List<Mirror> level4Mirrors = List.of();
+        List<ElementBlock> level4Blocks = List.of(
+                new ElementBlock(new Point2D(300.0, 300.0), 150.0, 200.0, 1.33, "Water")
+        );
+        List<Obstacle> level4Obstacles = List.of(
+                new Obstacle(new Point2D(200.0, 400.0), 50.0, 400.0),
+                new Obstacle(new Point2D(400.0, 150.0), 50.0, 300.0)
+        );
+        Map<String, Integer> level4Tools = new HashMap<>();
+
+        Level level4 = new Level(
+                4,
+                "The Sunken Basin",
+                50.0, 150.0,
+                1.0, 0.0,
+                450.0, 500.0,
+                25.0,
+                level4Mirrors,
+                level4Blocks,
+                level4Obstacles,
+                level4Tools
+        );
+
+        List<Mirror> level5Mirrors = List.of();
+        List<ElementBlock> level5Blocks = List.of(
+                new ElementBlock(new Point2D(350.0, 400.0), 150.0, 200.0, 1.50, "Glass")
+        );
+        List<Obstacle> level5Obstacles = List.of(
+                new Obstacle(new Point2D(300.0, 150.0), 50.0, 300.0),
+                new Obstacle(new Point2D(450.0, 400.0), 50.0, 400.0)
+        );
+        Map<String, Integer> level5Tools = new HashMap<>();
+        level5Tools.put("StraightMirror", 1);
+
+        Level level5 = new Level(
+                5,
+                "The Crystal Bridge",
+                50.0, 100.0,
+                1.0, 0.0,
+                500.0, 75.0,
+                25.0,
+                level5Mirrors,
+                level5Blocks,
+                level5Obstacles,
+                level5Tools
+        );
+
+        List<Mirror> level6Mirrors = List.of(
+                new StraightMirror(new Point2D(440.0, 20.0), Math.toRadians(-30), 90.0)
+        );
+        List<ElementBlock> level6Blocks = List.of(
+                new ElementBlock(new Point2D(150.0, 200.0), 100.0, 150.0, 1.33, "Water"),
+                new ElementBlock(new Point2D(400.0, 125.0), 100.0, 150.0, 1.50, "Glass")
+        );
+        List<Obstacle> level6Obstacles = List.of(
+                new Obstacle(new Point2D(225.0, 125.0), 50.0, 250.0),
+                new Obstacle(new Point2D(350.0, 400.0), 50.0, 400.0),
+                new Obstacle(new Point2D(475.0, 300.0), 50.0, 400.0)
+        );
+        Map<String, Integer> level6Tools = new HashMap<>();
+        level6Tools.put("StraightMirror", 2);
+
+        Level level6 = new Level(
+                6,
+                "The Twin-Prism Vault",
+                50.0, 100.0,
+                1.0, 0.0,
+                550.0, 75.0,
+                25.0,
+                level6Mirrors,
+                level6Blocks,
+                level6Obstacles,
+                level6Tools
+        );
+
         levels.add(level1);
         levels.add(level2);
         levels.add(level3);
+        levels.add(level4);
+        levels.add(level5);
+        levels.add(level6);
     }
 
     /**

@@ -420,11 +420,18 @@ public class Level1 implements Initializable {
     }
 
     @FXML
-    void returnToLevelSelect(MouseEvent e) throws IOException {
+    void returnToLevelSelect(MouseEvent e) {
         if (animator != null) {
             animator.stop();
+            animator = null;
         }
-        App.setRoot("LevelSelectWindow");
+        try {
+            App.setRoot("LevelSelectWindow");
+        } catch (Exception ex) {
+            // Show the real cause instead of failing silently.
+            ex.printStackTrace();
+            showMessage("Could not open the level select screen:\n" + ex);
+        }
     }
 
     public void enterNextButton(MouseEvent mouseEvent) throws IOException {
@@ -498,6 +505,23 @@ public class Level1 implements Initializable {
             gc.strokeLine(0, g, 600, g);
         }
 
+        // Draw refractive element blocks (Water / Glass)
+        gc.setLineWidth(2);
+        gc.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        for (ElementBlock block : level.getInitialBlocks()) {
+            double bx = block.getPosition().getX() - block.getWidth() / 2.0;
+            double by = block.getPosition().getY() - block.getHeight() / 2.0;
+            boolean isWater = "Water".equalsIgnoreCase(block.getBlockType()) || block.getRefractiveIndex() < 1.4;
+
+            gc.setFill(isWater ? Color.rgb(52, 152, 239, 0.42) : Color.rgb(185, 235, 245, 0.58));
+            gc.setStroke(isWater ? Color.rgb(20, 95, 165, 0.9) : Color.rgb(80, 125, 145, 0.9));
+            gc.fillRect(bx, by, block.getWidth(), block.getHeight());
+            gc.strokeRect(bx, by, block.getWidth(), block.getHeight());
+
+            gc.setFill(Color.rgb(15, 35, 55, 0.9));
+            gc.fillText(String.format("n=%.2f", block.getRefractiveIndex()), bx + 8, by + 20);
+        }
+
         gc.setFill(Color.web("#2d2f30"));
         gc.setStroke(Color.web("#5e5959"));
         gc.setLineWidth(2);
@@ -514,10 +538,16 @@ public class Level1 implements Initializable {
         gc.setFill(Color.RED);
         gc.fillOval(level.getSourceX() - 12, level.getSourceY() - 12, 24, 24);
 
-        gc.setStroke(Color.GRAY);
+        // Preset (locked) mirrors
+        gc.setStroke(Color.DARKSLATEGRAY);
         gc.setLineWidth(6);
+        for (Mirror m : level.getInitialMirrors()) {
+            gc.strokeLine(m.getStart().getX(), m.getStart().getY(), m.getEnd().getX(), m.getEnd().getY());
+        }
 
-        for (Mirror m : allMirrors()) {
+        // Player-placed mirrors
+        gc.setStroke(Color.GRAY);
+        for (Mirror m : mirrors) {
             gc.strokeLine(m.getStart().getX(), m.getStart().getY(), m.getEnd().getX(), m.getEnd().getY());
         }
 
