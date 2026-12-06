@@ -51,7 +51,9 @@ public class Obstacle {
             return Double.POSITIVE_INFINITY;
         }
 
-        return entryDistance > tolerance ? entryDistance
-                : (exitDistance > tolerance ? exitDistance : Double.POSITIVE_INFINITY);
+        if (entryDistance > tolerance) {
+            return entryDistance;
+        }
+        return exitDistance > tolerance ? 0.0 : Double.POSITIVE_INFINITY;
     }
 }
