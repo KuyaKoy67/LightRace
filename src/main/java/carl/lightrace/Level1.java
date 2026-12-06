@@ -498,6 +498,22 @@ public class Level1 implements Initializable {
             gc.strokeLine(0, g, 600, g);
         }
 
+        gc.setLineWidth(2);
+        gc.setFont(new Font(15));
+        for (ElementBlock block : level.getInitialBlocks()) {
+            double bx = block.getPosition().getX() - block.getWidth() / 2.0;
+            double by = block.getPosition().getY() - block.getHeight() / 2.0;
+            boolean isWater = "Water".equalsIgnoreCase(block.getBlockType()) || block.getRefractiveIndex() < 1.4;
+
+            gc.setFill(isWater ? Color.rgb(52, 152, 239, 0.45) : Color.rgb(200, 235, 245, 0.6));
+            gc.setStroke(isWater ? Color.rgb(20, 95, 165, 0.85) : Color.rgb(90, 125, 140, 0.85));
+            gc.fillRect(bx, by, block.getWidth(), block.getHeight());
+            gc.strokeRect(bx, by, block.getWidth(), block.getHeight());
+
+            gc.setFill(Color.rgb(20, 40, 60, 0.85));
+            gc.fillText(String.format("n=%.2f", block.getRefractiveIndex()), bx + 8, by + 20);
+        }
+
         gc.setFill(Color.web("#2d2f30"));
         gc.setStroke(Color.web("#5e5959"));
         gc.setLineWidth(2);
