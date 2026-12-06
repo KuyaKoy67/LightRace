@@ -11,22 +11,29 @@ public class PhysicsEngine {
 
     public static final int MAX_BOUNCES = 50;
     private static final double GRID_EDGE_DISTANCE = 600.0;
-    private static final double C = 1.0;
 
     @Getter
     private boolean bounceCapReached;
 
+    /** True when the last simulation ended because the beam hit a wall. */
+    @Getter
+    private boolean wallHit;
+
     /**
-     * Simulates the light beam's path through the level, handling both mirrors and element blocks.
+     * Simulates the light beam's path through the level, handling mirrors,
+     * element blocks (water/glass) and walls. The path stops at the first wall.
      *
      * @param start starting coordinate of the beam
      * @param direction initial direction unit vector
      * @param mirrors list of mirrors in the level
      * @param blocks list of water/glass element blocks in the level
+     * @param obstacles list of walls that absorb the beam
      * @return list of points representing the full path of the beam
      */
-    public List<Point2D> simulate(Point2D start, Point2D direction, List<Mirror> mirrors, List<ElementBlock> blocks) {
+    public List<Point2D> simulate(Point2D start, Point2D direction, List<Mirror> mirrors,
+                                  List<ElementBlock> blocks, List<Obstacle> obstacles) {
         bounceCapReached = false;
+        wallHit = false;
         List<Point2D> path = new ArrayList<>();
         path.add(start);
 
@@ -49,16 +56,28 @@ public class PhysicsEngine {
                 }
             }
 
-            // 2. Check intersection with all element blocks (water/glass)
             if (blocks != null) {
                 for (ElementBlock block : blocks) {
                     double t = block.intersect(origin, dir);
                     if (t < closestT) {
                         closestT = t;
                         closestBlock = block;
-                        closestMirror = null; // Clear mirror if block is closer
+                        closestMirror = null;
                     }
                 }
+            }
+
+            double wallT = Double.POSITIVE_INFINITY;
+            if (obstacles != null) {
+                for (Obstacle wall : obstacles) {
+                    wallT = Math.min(wallT, wall.intersect(origin, dir));
+                }
+            }
+
+            if (wallT < closestT) {
+                path.add(origin.add(dir.multiply(wallT)));
+                wallHit = true;
+                return path;
             }
 
             if (closestMirror == null && closestBlock == null) {
@@ -71,7 +90,7 @@ public class PhysicsEngine {
 
             if (closestMirror != null) {
                 dir = closestMirror.reflect(dir, hit);
-            } else if (closestBlock != null) {
+            } else {
                 dir = closestBlock.refract(dir, hit);
             }
 
@@ -80,17 +99,5 @@ public class PhysicsEngine {
 
         bounceCapReached = true;
         return path;
-    }
-
-    public double getTotalDistance(List<Point2D> path) {
-        double total = 0;
-        for (int i = 0; i < path.size() - 1; i++) {
-            total += path.get(i).distance(path.get(i + 1));
-        }
-        return total;
-    }
-
-    public double getTravelTime(List<Point2D> path) {
-        return getTotalDistance(path) / C;
     }
 }
