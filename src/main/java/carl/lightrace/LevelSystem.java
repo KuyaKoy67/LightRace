@@ -15,13 +15,13 @@ public class LevelSystem {
     private int currentIndex = 0;
 
     public LevelSystem() {
-        initializeMirrorOnlyLevels();
+        initializeLevels();
     }
 
     /**
-     * Helper method to initialize the mirror-only levels for Build 1.
+     * Initializes Levels 1-3 (mirrors) and Levels 4-6 (grid-aligned refraction puzzles).
      */
-    private void initializeMirrorOnlyLevels() {
+    private void initializeLevels() {
         // Level 1: Bounce under the top wall using 1 mirror
         List<Mirror> level1Mirrors = new ArrayList<>();
         List<ElementBlock> level1Blocks = new ArrayList<>();
@@ -91,9 +91,90 @@ public class LevelSystem {
                 level3Tools
         );
 
+        // Level 4: "The Sunken Basin" — Water (n = 1.33) sits flush between two staggered grid walls
+        List<Mirror> level4Mirrors = List.of();
+        List<ElementBlock> level4Blocks = List.of(
+                new ElementBlock(new Point2D(300.0, 300.0), 150.0, 200.0, 1.33, "Water")
+        );
+        List<Obstacle> level4Obstacles = List.of(
+                new Obstacle(new Point2D(200.0, 400.0), 50.0, 400.0),
+                new Obstacle(new Point2D(400.0, 150.0), 50.0, 300.0)
+        );
+        Map<String, Integer> level4Tools = new HashMap<>();
+
+        Level level4 = new Level(
+                4,
+                "The Sunken Basin",
+                50.0, 150.0,
+                1.0, 0.0,
+                450.0, 500.0,
+                25.0,
+                level4Mirrors,
+                level4Blocks,
+                level4Obstacles,
+                level4Tools
+        );
+
+        // Level 5: "The Crystal Bridge" — Glass (n = 1.50) locks two columns; requires 1 mirror + lateral refraction shift
+        List<Mirror> level5Mirrors = List.of();
+        List<ElementBlock> level5Blocks = List.of(
+                new ElementBlock(new Point2D(350.0, 400.0), 150.0, 200.0, 1.50, "Glass")
+        );
+        List<Obstacle> level5Obstacles = List.of(
+                new Obstacle(new Point2D(300.0, 150.0), 50.0, 300.0),
+                new Obstacle(new Point2D(450.0, 400.0), 50.0, 400.0)
+        );
+        Map<String, Integer> level5Tools = new HashMap<>();
+        level5Tools.put("StraightMirror", 1);
+
+        Level level5 = new Level(
+                5,
+                "The Crystal Bridge",
+                50.0, 100.0,
+                1.0, 0.0,
+                500.0, 75.0,
+                25.0,
+                level5Mirrors,
+                level5Blocks,
+                level5Obstacles,
+                level5Tools
+        );
+
+        // Level 6: "The Twin-Prism Vault" — Water + Glass + 2 placed mirrors + 1 preset ceiling mirror
+        List<Mirror> level6Mirrors = List.of(
+                new StraightMirror(new Point2D(440.0, 20.0), Math.toRadians(-30), 90.0)
+        );
+        List<ElementBlock> level6Blocks = List.of(
+                new ElementBlock(new Point2D(150.0, 200.0), 100.0, 150.0, 1.33, "Water"),
+                new ElementBlock(new Point2D(400.0, 125.0), 100.0, 150.0, 1.50, "Glass")
+        );
+        List<Obstacle> level6Obstacles = List.of(
+                new Obstacle(new Point2D(225.0, 100.0), 50.0, 200.0),
+                new Obstacle(new Point2D(300.0, 325.0), 50.0, 250.0),
+                new Obstacle(new Point2D(475.0, 350.0), 50.0, 300.0)
+        );
+        Map<String, Integer> level6Tools = new HashMap<>();
+        level6Tools.put("StraightMirror", 2);
+
+        Level level6 = new Level(
+                6,
+                "The Twin-Prism Vault",
+                50.0, 100.0,
+                1.0, 0.0,
+                550.0, 75.0,
+                25.0,
+                level6Mirrors,
+                level6Blocks,
+                level6Obstacles,
+                level6Tools
+        );
+
         levels.add(level1);
         levels.add(level2);
         levels.add(level3);
+        levels.add(level4);
+        levels.add(level5);
+        levels.add(level6);
     }
 
     /**
