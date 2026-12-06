@@ -10,9 +10,14 @@ import javafx.geometry.Point2D;
  * @author carln
  */
 public class StraightMirror extends Mirror {
-    
+
     public StraightMirror(Point2D position, double angle, double length) {
         super(position, angle, length);
+    }
+
+    @Override
+    public Mirror copy(Point2D newPosition, double newAngle) {
+        return new StraightMirror(newPosition, newAngle, length);
     }
 
     /**

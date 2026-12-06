@@ -20,73 +20,50 @@ public class PlacementValidator {
         return null;
     }
 
-    public static String validateMirror(Mirror candidate, Level level,
-                                        List<Mirror> placedMirrors, List<ElementBlock> placedBlocks) {
-        Point2D a = candidate.getStart();
-        Point2D b = candidate.getEnd();
+    /**
+     * Checks that a mirror can sit where the player wants it.
+     * Uses the mirror's real outline, so curved mirrors are checked along their arc.
+     *
+     * @param candidate     the mirror the player is placing or moving
+     * @param level         the current level
+     * @param placedMirrors the other mirrors the player already placed
+     * @return an error message, or null when the placement is fine
+     */
+    public static String validateMirror(Mirror candidate, Level level, List<Mirror> placedMirrors) {
+        List<Point2D> outline = candidate.getOutline();
 
-        if (!inGrid(a) || !inGrid(b)) {
-            return "The mirror must stay inside the grid.";
+        for (Point2D p : outline) {
+            if (!inGrid(p)) {
+                return "The mirror must stay inside the grid.";
+            }
         }
 
         Point2D source = new Point2D(level.getSourceX(), level.getSourceY());
         Point2D goal = new Point2D(level.getGoalX(), level.getGoalY());
-        if (pointSegmentDistance(source, a, b) < SOURCE_CLEARANCE) {
+        if (candidate.distanceTo(source) < SOURCE_CLEARANCE) {
             return "The mirror cannot cover the laser source.";
         }
-        if (pointSegmentDistance(goal, a, b) < level.getGoalRad()) {
+        if (candidate.distanceTo(goal) < level.getGoalRad()) {
             return "The mirror cannot cover the goal.";
         }
 
         List<Mirror> allMirrors = new ArrayList<>(level.getInitialMirrors());
         allMirrors.addAll(placedMirrors);
         for (Mirror other : allMirrors) {
-            if (segmentDistance(a, b, other.getStart(), other.getEnd()) < MIN_GAP) {
+            if (outlineDistance(outline, other.getOutline()) < MIN_GAP) {
+                return "The mirror cannot touch another mirror.";
             }
         }
 
-        List<ElementBlock> allBlocks = new ArrayList<>(level.getInitialBlocks());
-        allBlocks.addAll(placedBlocks);
-        for (ElementBlock block : allBlocks) {
-            if (segmentTouchesRect(a, b, rect(block))) {
+        for (ElementBlock block : level.getInitialBlocks()) {
+            if (outlineTouchesRect(outline, rect(block))) {
                 return "The mirror overlaps a water/glass block.";
             }
         }
-        return null;
-    }
 
-    public static String validateBlock(ElementBlock candidate, Level level,
-                                       List<Mirror> placedMirrors, List<ElementBlock> placedBlocks) {
-        double[] r = rect(candidate);
-
-        if (r[0] < 0 || r[1] < 0 || r[2] > GRID_SIZE || r[3] > GRID_SIZE) {
-            return "The block must stay inside the grid.";
-        }
-
-        Point2D source = new Point2D(level.getSourceX(), level.getSourceY());
-        Point2D goal = new Point2D(level.getGoalX(), level.getGoalY());
-        if (circleTouchesRect(source, SOURCE_CLEARANCE, r)) {
-            return "The block cannot cover the laser source.";
-        }
-        if (circleTouchesRect(goal, level.getGoalRad(), r)) {
-            return "The block cannot cover the goal.";
-        }
-
-        List<ElementBlock> allBlocks = new ArrayList<>(level.getInitialBlocks());
-        allBlocks.addAll(placedBlocks);
-        for (ElementBlock other : allBlocks) {
-            double[] o = rect(other);
-            boolean overlap = r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1];
-            if (overlap) {
-                return "The block overlaps another block.";
-            }
-        }
-
-        List<Mirror> allMirrors = new ArrayList<>(level.getInitialMirrors());
-        allMirrors.addAll(placedMirrors);
-        for (Mirror m : allMirrors) {
-            if (segmentTouchesRect(m.getStart(), m.getEnd(), r)) {
-                return "The block overlaps a mirror.";
+        for (Obstacle wall : level.getInitialObstacles()) {
+            if (outlineTouchesRect(outline, rect(wall))) {
+                return "The mirror cannot overlap the obstacle.";
             }
         }
         return null;
@@ -104,29 +81,31 @@ public class PlacementValidator {
         return p.getX() >= 0 && p.getX() <= GRID_SIZE && p.getY() >= 0 && p.getY() <= GRID_SIZE;
     }
 
-    private static double pointSegmentDistance(Point2D p, Point2D a, Point2D b) {
-        Point2D ab = b.subtract(a);
-        double lenSq = ab.dotProduct(ab);
-        if (lenSq == 0.0) {
-            return p.distance(a);
-        }
-        double t = Math.max(0.0, Math.min(1.0, p.subtract(a).dotProduct(ab) / lenSq));
-        return p.distance(a.add(ab.multiply(t)));
+    private static double[] rect(ElementBlock b) {
+        return rect(b.getPosition(), b.getWidth(), b.getHeight());
     }
 
-    private static double[] rect(ElementBlock b) {
-        double halfW = b.getWidth() / 2.0;
-        double halfH = b.getHeight() / 2.0;
-        double[] r = new double[4];
-        r[0] = b.getPosition().getX() - halfW;
-        r[1] = b.getPosition().getY() - halfH;
-        r[2] = b.getPosition().getX() + halfW;
-        r[3] = b.getPosition().getY() + halfH;
-        return r;
+    private static double[] rect(Obstacle o) {
+        return rect(o.getPosition(), o.getWidth(), o.getHeight());
+    }
+
+    private static double[] rect(Point2D center, double width, double height) {
+        return new double[]{
+                center.getX() - width / 2.0, center.getY() - height / 2.0,
+                center.getX() + width / 2.0, center.getY() + height / 2.0};
     }
 
     private static boolean insideRect(Point2D p, double[] r) {
         return p.getX() >= r[0] && p.getX() <= r[2] && p.getY() >= r[1] && p.getY() <= r[3];
+    }
+
+    private static boolean outlineTouchesRect(List<Point2D> outline, double[] r) {
+        for (int i = 0; i < outline.size() - 1; i++) {
+            if (segmentTouchesRect(outline.get(i), outline.get(i + 1), r)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean segmentTouchesRect(Point2D a, Point2D b, double[] r) {
@@ -139,6 +118,27 @@ public class PlacementValidator {
         Point2D bottomLeft = new Point2D(r[0], r[3]);
         return crosses(a, b, topLeft, topRight) || crosses(a, b, topRight, bottomRight)
                 || crosses(a, b, bottomRight, bottomLeft) || crosses(a, b, bottomLeft, topLeft);
+    }
+
+    private static double outlineDistance(List<Point2D> first, List<Point2D> second) {
+        double best = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < first.size() - 1; i++) {
+            for (int j = 0; j < second.size() - 1; j++) {
+                best = Math.min(best, segmentDistance(first.get(i), first.get(i + 1),
+                        second.get(j), second.get(j + 1)));
+            }
+        }
+        return best;
+    }
+
+    private static double pointSegmentDistance(Point2D p, Point2D a, Point2D b) {
+        Point2D ab = b.subtract(a);
+        double lenSq = ab.dotProduct(ab);
+        if (lenSq == 0.0) {
+            return p.distance(a);
+        }
+        double t = Math.max(0.0, Math.min(1.0, p.subtract(a).dotProduct(ab) / lenSq));
+        return p.distance(a.add(ab.multiply(t)));
     }
 
     private static double segmentDistance(Point2D a, Point2D b, Point2D c, Point2D d) {
@@ -162,11 +162,5 @@ public class PlacementValidator {
         double d4 = cross(p1, p2, p4);
         return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0))
                 && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
-    }
-
-    private static boolean circleTouchesRect(Point2D c, double radius, double[] r) {
-        double cx = Math.max(r[0], Math.min(c.getX(), r[2]));
-        double cy = Math.max(r[1], Math.min(c.getY(), r[3]));
-        return c.distance(cx, cy) <= radius;
     }
 }
