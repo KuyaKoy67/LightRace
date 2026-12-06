@@ -52,7 +52,7 @@
                 </Label>
             </children>
         </HBox>
-        <ListView fx:id="toolBoxListView" maxHeight="290.0" maxWidth="1.7976931348623157E308" prefHeight="263.0" prefWidth="123.0" style="-fx-background-color: #e33030;" GridPane.columnIndex="2" GridPane.rowIndex="1">
+        <ListView fx:id="toolBoxListView" maxHeight="290.0" maxWidth="1.7976931348623157E308" prefHeight="263.0" prefWidth="123.0" style="-fx-background-color: #4A7FB5; -fx-control-inner-background: white; -fx-control-inner-background-alt: white; -fx-selection-bar: #6fa3d8; -fx-selection-bar-non-focused: #6fa3d8; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;" GridPane.columnIndex="2" GridPane.rowIndex="1">
             <padding>
                 <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
             </padding>

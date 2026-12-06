@@ -9,6 +9,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.*;
@@ -17,10 +18,13 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.TransferMode;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 public class Level1 implements Initializable {
     @FXML private Canvas canvas;
@@ -151,6 +155,37 @@ public class Level1 implements Initializable {
         if (levelSystem.getCurrentLevel().getAvailableTools().containsKey(mirrorTool)) {
             toolBoxListView.getItems().add("Straight Mirror");
         }
+
+        // Show what the object looks like and how many are left, instead of its name.
+        toolBoxListView.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+
+                int total = levelSystem.getCurrentLevel().getAvailableTools().getOrDefault(mirrorTool, 0);
+                int left = Math.max(0, total - mirrors.size());
+
+                Line icon = new Line(0, 0, 60, 0);          // looks like the mirror on the grid
+                icon.setStroke(Color.GRAY);
+                icon.setStrokeWidth(6);
+
+                Label count = new Label("\u00d7 " + left);
+                count.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+                count.setTextFill(Color.BLACK);
+
+                HBox box = new HBox(14, icon, count);
+                box.setAlignment(Pos.CENTER_LEFT);
+                box.setOpacity(left == 0 ? 0.4 : 1.0);       // dim when none are left
+
+                setText(null);
+                setGraphic(box);
+            }
+        });
     }
 
     private void placeMirror(double x, double y) {
@@ -228,6 +263,7 @@ public class Level1 implements Initializable {
     }
 
     private void changed() {
+        toolBoxListView.refresh();   // update the "how many left" count
         beamPath = null;
         photon.setVisible(false);
         timeLabel.setText("Time : 0.00s");
