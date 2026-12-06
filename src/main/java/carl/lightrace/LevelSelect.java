@@ -14,6 +14,11 @@ public class LevelSelect {
     @FXML private Button lvl3Button;
     @FXML private Button lvl4Button;
     @FXML private Button lvl5Button;
+    @FXML private Button lvl6Button;
+    @FXML private Button lvl7Button;
+    @FXML private Button lvl8Button;
+    @FXML private Button lvl9Button;
+    @FXML private Button lvl10Button;
 
     public void enterLevel1(MouseEvent mouseEvent) throws IOException {
         Button clicked = (Button) mouseEvent.getSource();
@@ -60,6 +65,46 @@ public class LevelSelect {
 
     public void exitButton5(MouseEvent mouseEvent) throws IOException {
         lvl5Button.setStyle("-fx-background-color: #4A7FB5");
+    }
+
+    public void enterButton6(MouseEvent mouseEvent) throws IOException {
+        lvl6Button.setStyle("-fx-background-color: #6fa3d8");
+    }
+
+    public void exitButton6(MouseEvent mouseEvent) throws IOException {
+        lvl6Button.setStyle("-fx-background-color: #4A7FB5");
+    }
+
+    public void enterButton7(MouseEvent mouseEvent) throws IOException {
+        lvl7Button.setStyle("-fx-background-color: #6fa3d8");
+    }
+
+    public void exitButton7(MouseEvent mouseEvent) throws IOException {
+        lvl7Button.setStyle("-fx-background-color: #4A7FB5");
+    }
+
+    public void enterButton8(MouseEvent mouseEvent) throws IOException {
+        lvl8Button.setStyle("-fx-background-color: #6fa3d8");
+    }
+
+    public void exitButton8(MouseEvent mouseEvent) throws IOException {
+        lvl8Button.setStyle("-fx-background-color: #4A7FB5");
+    }
+
+    public void enterButton9(MouseEvent mouseEvent) throws IOException {
+        lvl9Button.setStyle("-fx-background-color: #6fa3d8");
+    }
+
+    public void exitButton9(MouseEvent mouseEvent) throws IOException {
+        lvl9Button.setStyle("-fx-background-color: #4A7FB5");
+    }
+
+    public void enterButton10(MouseEvent mouseEvent) throws IOException {
+        lvl10Button.setStyle("-fx-background-color: #6fa3d8");
+    }
+
+    public void exitButton10(MouseEvent mouseEvent) throws IOException {
+        lvl10Button.setStyle("-fx-background-color: #4A7FB5");
     }
 
 }
