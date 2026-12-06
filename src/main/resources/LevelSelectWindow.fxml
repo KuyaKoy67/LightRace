@@ -7,9 +7,8 @@
 
 <GridPane hgap="5.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="431.0" prefWidth="523.0" style="-fx-background-color: #000080;" vgap="5.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="carl.lightrace.LevelSelect">
     <columnConstraints>
-        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-        <ColumnConstraints />
-        <ColumnConstraints />
+        <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="50.0" />
+        <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="50.0" />
     </columnConstraints>
     <rowConstraints>
         <RowConstraints />
@@ -75,7 +74,62 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Label fx:id="levelLabel" alignment="CENTER" prefHeight="60.0" prefWidth="482.0" text="LEVELS" textAlignment="CENTER" textFill="#f8f9fa" textOverrun="CLIP" GridPane.columnSpan="3">
+        <Button fx:id="lvl6Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseEntered="#enterButton6" onMouseExited="#exitButton6" style="-fx-background-color: #4A7FB5;" text="6" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <padding>
+                <Insets top="1.0" />
+            </padding>
+            <font>
+                <Font name="Arial Black" size="32.0" />
+            </font>
+            <GridPane.margin>
+                <Insets bottom="5.0" top="5.0" />
+            </GridPane.margin>
+        </Button>
+        <Button fx:id="lvl7Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseEntered="#enterButton7" onMouseExited="#exitButton7" style="-fx-background-color: #4A7FB5;" text="7" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="2">
+            <padding>
+                <Insets top="1.0" />
+            </padding>
+            <font>
+                <Font name="Arial Black" size="32.0" />
+            </font>
+            <GridPane.margin>
+                <Insets bottom="5.0" top="5.0" />
+            </GridPane.margin>
+        </Button>
+        <Button fx:id="lvl8Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseEntered="#enterButton8" onMouseExited="#exitButton8" style="-fx-background-color: #4A7FB5;" text="8" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="3">
+            <padding>
+                <Insets top="1.0" />
+            </padding>
+            <font>
+                <Font name="Arial Black" size="32.0" />
+            </font>
+            <GridPane.margin>
+                <Insets bottom="5.0" top="5.0" />
+            </GridPane.margin>
+        </Button>
+        <Button fx:id="lvl9Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseEntered="#enterButton9" onMouseExited="#exitButton9" style="-fx-background-color: #4A7FB5;" text="9" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="4">
+            <padding>
+                <Insets top="1.0" />
+            </padding>
+            <font>
+                <Font name="Arial Black" size="32.0" />
+            </font>
+            <GridPane.margin>
+                <Insets bottom="5.0" top="5.0" />
+            </GridPane.margin>
+        </Button>
+        <Button fx:id="lvl10Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseEntered="#enterButton10" onMouseExited="#exitButton10" style="-fx-background-color: #4A7FB5;" text="10" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="5">
+            <padding>
+                <Insets top="1.0" />
+            </padding>
+            <font>
+                <Font name="Arial Black" size="32.0" />
+            </font>
+            <GridPane.margin>
+                <Insets bottom="5.0" top="5.0" />
+            </GridPane.margin>
+        </Button>
+        <Label fx:id="levelLabel" alignment="CENTER" prefHeight="60.0" prefWidth="482.0" text="LEVELS" textAlignment="CENTER" textFill="#f8f9fa" textOverrun="CLIP" GridPane.columnSpan="2">
             <font>
                 <Font name="Arial Black" size="41.0" />
             </font></Label>
