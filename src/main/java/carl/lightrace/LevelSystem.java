@@ -174,12 +174,96 @@ public class LevelSystem {
                 level6Tools
         );
 
+        // Level 7: "The Parabolic Arch" — Introduces CurvedMirror around a symmetric central citadel
+        List<Mirror> level7Mirrors = List.of();
+        List<ElementBlock> level7Blocks = List.of();
+        List<Obstacle> level7Obstacles = List.of(
+                new Obstacle(new Point2D(300.0, 300.0), 150.0, 200.0),
+                new Obstacle(new Point2D(300.0, 50.0), 50.0, 100.0),
+                new Obstacle(new Point2D(300.0, 550.0), 50.0, 100.0)
+        );
+        Map<String, Integer> level7Tools = new HashMap<>();
+        level7Tools.put("CurvedMirror", 1);
+
+        Level level7 = new Level(
+                7,
+                "The Parabolic Arch",
+                50.0, 300.0,
+                1.0, 0.0,
+                550.0, 300.0,
+                25.0,
+                level7Mirrors,
+                level7Blocks,
+                level7Obstacles,
+                level7Tools
+        );
+
+        // Level 8: "The Concave Collector" — 1 CurvedMirror + 1 StraightMirror + Water refraction
+        List<Mirror> level8Mirrors = List.of();
+        List<ElementBlock> level8Blocks = List.of(
+                new ElementBlock(new Point2D(300.0, 300.0), 150.0, 150.0, 1.33, "Water")
+        );
+        List<Obstacle> level8Obstacles = List.of(
+                new Obstacle(new Point2D(200.0, 150.0), 50.0, 300.0),
+                new Obstacle(new Point2D(400.0, 450.0), 50.0, 300.0),
+                new Obstacle(new Point2D(450.0, 25.0), 150.0, 50.0)
+        );
+        Map<String, Integer> level8Tools = new HashMap<>();
+        level8Tools.put("CurvedMirror", 1);
+        level8Tools.put("StraightMirror", 1);
+
+        Level level8 = new Level(
+                8,
+                "The Concave Collector",
+                50.0, 100.0,
+                1.0, 0.0,
+                550.0, 500.0,
+                25.0,
+                level8Mirrors,
+                level8Blocks,
+                level8Obstacles,
+                level8Tools
+        );
+
+        // Level 9: "The Optical Singularity" — Preset CurvedMirror + Placed Curved & Straight Mirrors + Water & Glass
+        List<Mirror> level9Mirrors = List.of(
+                new CurvedMirror(new Point2D(125.0, 125.0), Math.toRadians(-45), 110.0, 80.0)
+        );
+        List<ElementBlock> level9Blocks = List.of(
+                new ElementBlock(new Point2D(275.0, 140.0), 120.0, 100.0, 1.33, "Water"),
+                new ElementBlock(new Point2D(435.0, 315.0), 120.0, 120.0, 1.50, "Glass")
+        );
+        List<Obstacle> level9Obstacles = List.of(
+                new Obstacle(new Point2D(175.0, 375.0), 40.0, 350.0),
+                new Obstacle(new Point2D(300.0, 275.0), 120.0, 80.0),
+                new Obstacle(new Point2D(465.0, 100.0), 30.0, 150.0)
+        );
+        Map<String, Integer> level9Tools = new HashMap<>();
+        level9Tools.put("CurvedMirror", 1);
+        level9Tools.put("StraightMirror", 1);
+
+        Level level9 = new Level(
+                9,
+                "The Optical Singularity",
+                50.0, 500.0,
+                0.0, -1.0,
+                550.0, 100.0,
+                25.0,
+                level9Mirrors,
+                level9Blocks,
+                level9Obstacles,
+                level9Tools
+        );
+
         levels.add(level1);
         levels.add(level2);
         levels.add(level3);
         levels.add(level4);
         levels.add(level5);
         levels.add(level6);
+        levels.add(level7);
+        levels.add(level8);
+        levels.add(level9);
     }
 
     /**
