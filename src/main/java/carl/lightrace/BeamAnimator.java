@@ -8,8 +8,6 @@ import java.util.List;
 
 public class BeamAnimator {
 
-    public static final double BEAM_SPEED = 300.0;
-    private static final double GRID_SIZE = 600.0;
     private static final double MAX_FRAME_SECONDS = 0.05;
 
     public interface Listener {
@@ -89,7 +87,7 @@ public class BeamAnimator {
         double remaining = dt;
 
         while (remaining > 1e-12 && segment < segmentLength.length) {
-            double speed = BEAM_SPEED / segmentIndex[segment];
+            double speed = GameConstants.BEAM_SPEED / segmentIndex[segment];
             double distanceLeft = segmentLength[segment] - segmentDistance;
             double reach = speed * remaining;
 
@@ -137,7 +135,7 @@ public class BeamAnimator {
     }
 
     private boolean isOutsideGrid(Point2D p) {
-        return p.getX() < 0 || p.getY() < 0 || p.getX() > GRID_SIZE || p.getY() > GRID_SIZE;
+        return p.getX() < 0 || p.getY() < 0 || p.getX() > GameConstants.GRID_SIZE || p.getY() > GameConstants.GRID_SIZE;
     }
 
     private void finish(boolean goalReached) {

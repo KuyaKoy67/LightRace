@@ -19,6 +19,7 @@ public class  App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         scene = new Scene(loadFXML("LaunchWindow"), 525, 450);
+        scene.getStylesheets().add(App.class.getResource("/styles.css").toExternalForm());
         stage.setScene(scene);
         stage.setTitle("Light Race");
         stage.show();

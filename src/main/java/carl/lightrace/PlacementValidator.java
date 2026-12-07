@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PlacementValidator {
-    public static final double GRID_SIZE = 600.0;
-
     private static final double MIN_GAP = 2.0;
 
     private static final double SOURCE_CLEARANCE = 15.0;
@@ -71,14 +69,15 @@ public class PlacementValidator {
 
     public static String validateBounces(PhysicsEngine engine) {
         if (engine.isBounceCapReached()) {
-            return "The beam was stopped after " + PhysicsEngine.MAX_BOUNCES
+            return "The beam was stopped after " + GameConstants.MAX_BOUNCES
                     + " bounces. Check for a loop between mirrors.";
         }
         return null;
     }
 
     private static boolean inGrid(Point2D p) {
-        return p.getX() >= 0 && p.getX() <= GRID_SIZE && p.getY() >= 0 && p.getY() <= GRID_SIZE;
+        return p.getX() >= 0 && p.getX() <= GameConstants.GRID_SIZE
+                && p.getY() >= 0 && p.getY() <= GameConstants.GRID_SIZE;
     }
 
     private static double[] rect(ElementBlock b) {

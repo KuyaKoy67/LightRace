@@ -7,7 +7,7 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.text.*?>
 
-<GridPane fx:id="gridPane" hgap="5.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="525.0" style="-fx-background-color: #000080;" vgap="5.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="carl.lightrace.Level1">
+<GridPane fx:id="gridPane" hgap="5.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="525.0" style="-fx-background-color: #000080;" vgap="5.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="carl.lightrace.GameController">
     <columnConstraints>
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="468.5999755859375" minWidth="10.0" prefWidth="175.2000244140625" />
         <ColumnConstraints hgrow="SOMETIMES" maxWidth="468.5999755859375" minWidth="10.0" prefWidth="170.8" />
@@ -60,7 +60,7 @@
                 <Insets />
             </GridPane.margin>
         </ListView>
-        <Button fx:id="playButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#startLight" onMouseEntered="#enterPlayButton" onMouseExited="#exitPlayButton" style="-fx-background-color: #76d166;" text="PLAY" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="CENTER">
+        <Button styleClass="play-button" fx:id="playButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#startLight" text="PLAY" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="CENTER">
             <font>
                 <Font name="Arial Bold" size="12.0" />
             </font>
@@ -68,7 +68,7 @@
                 <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
             </padding>
         </Button>
-        <Button fx:id="resetButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#resetArea" onMouseEntered="#enterResetButton" onMouseExited="#exitResetButton" prefHeight="30.0" prefWidth="122.0" style="-fx-background-color: #e33030;" text="RESET" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="TOP">
+        <Button styleClass="reset-button" fx:id="resetButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#resetArea" prefHeight="30.0" prefWidth="122.0" text="RESET" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="TOP">
             <font>
                 <Font name="Arial Bold" size="12.0" />
             </font>
@@ -102,12 +102,12 @@
         </Pane>
         <HBox spacing="5.0" GridPane.columnIndex="2" GridPane.rowIndex="4">
             <children>
-                <Button fx:id="returnButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#returnToLevelSelect" onMouseEntered="#enterReturnButton" onMouseExited="#exitReturnButton" prefHeight="30.0" prefWidth="74.0" style="-fx-background-color: #82a7dc;" text="RETURN" textFill="WHITE" HBox.hgrow="ALWAYS">
+                <Button styleClass="return-button" fx:id="returnButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#returnToLevelSelect" prefHeight="30.0" prefWidth="74.0" text="RETURN" textFill="WHITE" HBox.hgrow="ALWAYS">
                     <font>
                         <Font name="Arial Bold" size="12.0" />
                     </font>
                 </Button>
-                <Button fx:id="nextButton" disable="true" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#nextLevelAlert" onMouseEntered="#enterNextButton" onMouseExited="#exitNextButton" prefHeight="30.0" prefWidth="74.0" style="-fx-background-color: #4A7FB5;" text="NEXT" textFill="WHITE" HBox.hgrow="ALWAYS">
+                <Button styleClass="menu-button" fx:id="nextButton" disable="true" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#nextLevelAlert" prefHeight="30.0" prefWidth="74.0" text="NEXT" textFill="WHITE" HBox.hgrow="ALWAYS">
                     <font>
                         <Font name="Arial Bold" size="12.0" />
                     </font>

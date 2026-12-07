@@ -1,0 +1,42 @@
+/* Hover colors for every button in the game. Put this file next to the .fxml files. */
+
+.menu-button {
+    -fx-background-color: #4A7FB5;
+}
+
+.menu-button:hover {
+    -fx-background-color: #6fa3d8;
+}
+
+.info-button {
+    -fx-background-color: #4A7FB5;
+    -fx-background-radius: 50em;
+}
+
+.info-button:hover {
+    -fx-background-color: #6fa3d8;
+}
+
+.play-button {
+    -fx-background-color: #76d166;
+}
+
+.play-button:hover {
+    -fx-background-color: #b9f0c3;
+}
+
+.reset-button {
+    -fx-background-color: #e33030;
+}
+
+.reset-button:hover {
+    -fx-background-color: #e66060;
+}
+
+.return-button {
+    -fx-background-color: #82a7dc;
+}
+
+.return-button:hover {
+    -fx-background-color: #afd8f0;
+}

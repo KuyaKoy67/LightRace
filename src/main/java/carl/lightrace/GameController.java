@@ -28,7 +28,7 @@ import javafx.scene.shape.QuadCurve;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
-public class Level1 implements Initializable {
+public class GameController implements Initializable {
     @FXML private Canvas canvas;
     @FXML private Circle photon;
     @FXML private Label timeLabel;
@@ -42,13 +42,13 @@ public class Level1 implements Initializable {
     @FXML private ListView<String> toolBoxListView;
     @FXML private Pane placementPane;
 
-    private static final double SCALE = 350.0 / 600.0;
+    private static final double SCALE = GameConstants.SCALE;
     private static final String STRAIGHT_TOOL = "StraightMirror";
     private static final String CURVED_TOOL = "CurvedMirror";
     private static final String STRAIGHT_NAME = "Straight Mirror";
     private static final String CURVED_NAME = "Curved Mirror";
-    private static final double MIRROR_LENGTH = 100.0;
-    private static final double CURVE_RADIUS = 80.0;
+    private static final double MIRROR_LENGTH = GameConstants.MIRROR_LENGTH;
+    private static final double CURVE_RADIUS = GameConstants.CURVE_RADIUS;
 
     private static final LevelSystem levelSystem = new LevelSystem();
     private final PhysicsEngine physicsEngine = new PhysicsEngine();
@@ -64,30 +64,6 @@ public class Level1 implements Initializable {
 
     public static void setLevel(int index) {
         levelSystem.setCurrentLevelIndex(index);
-    }
-
-    public void enterPlayButton(MouseEvent mouseEvent) throws IOException {
-        playButton.setStyle("-fx-background-color: #b9f0c3");
-    }
-
-    public void exitPlayButton(MouseEvent mouseEvent) throws IOException {
-        playButton.setStyle("-fx-background-color: #76d166");
-    }
-
-    public void enterResetButton(MouseEvent mouseEvent) throws IOException {
-        resetButton.setStyle("-fx-background-color: #e66060");
-    }
-
-    public void exitResetButton(MouseEvent mouseEvent) throws IOException {
-        resetButton.setStyle("-fx-background-color: #e33030");
-    }
-
-    public void enterReturnButton(MouseEvent mouseEvent) throws IOException {
-        returnButton.setStyle("-fx-background-color: #afd8f0");
-    }
-
-    public void exitReturnButton(MouseEvent mouseEvent) throws IOException {
-        returnButton.setStyle("-fx-background-color: #82a7dc");
     }
 
     @Override
@@ -418,14 +394,6 @@ public class Level1 implements Initializable {
         App.setRoot("LevelSelectWindow");
     }
 
-    public void enterNextButton(MouseEvent mouseEvent) throws IOException {
-        nextButton.setStyle("-fx-background-color: #6fa3d8");
-    }
-
-    public void exitNextButton(MouseEvent mouseEvent) throws IOException {
-        nextButton.setStyle("-fx-background-color: #4A7FB5");
-    }
-
     @FXML
     void nextLevelAlert(ActionEvent e) {
         askNextLevel();
@@ -459,7 +427,7 @@ public class Level1 implements Initializable {
         levelSystem.nextLevel();
 
         try {
-            App.setRoot("Level1");
+            App.setRoot("GameWindow");
         } catch (IOException ex) {
             showMessage("Could not load the next level.");
         }
@@ -492,9 +460,9 @@ public class Level1 implements Initializable {
         gc.setStroke(Color.WHITE);
         gc.setLineWidth(1);
 
-        for (double g = 0; g <= 600; g += 50) {
-            gc.strokeLine(g, 0, g, 600);
-            gc.strokeLine(0, g, 600, g);
+        for (double g = 0; g <= GameConstants.GRID_SIZE; g += GameConstants.GRID_LINE_SPACING) {
+            gc.strokeLine(g, 0, g, GameConstants.GRID_SIZE);
+            gc.strokeLine(0, g, GameConstants.GRID_SIZE, g);
         }
 
         // Draw refractive element blocks (Water / Glass)
@@ -551,8 +519,8 @@ public class Level1 implements Initializable {
             gc.setLineWidth(3);
             gc.strokeLine(level.getSourceX(), level.getSourceY(), endX, endY);
 
-            double textX = Math.max(10, Math.min(level.getSourceX() + 20, 420));
-            double textY = Math.max(30, Math.min(level.getSourceY() - 20, 590));
+            double textX = Math.max(10, Math.min(level.getSourceX() + 20, GameConstants.GRID_SIZE - 180));
+            double textY = Math.max(30, Math.min(level.getSourceY() - 20, GameConstants.GRID_SIZE - 10));
             gc.setFill(Color.BLACK);
             gc.setFont(new Font(24));
             gc.fillText(String.format("Angle: %.1f°", laserAngle), textX, textY);

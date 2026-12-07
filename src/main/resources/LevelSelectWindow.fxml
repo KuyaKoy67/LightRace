@@ -19,7 +19,7 @@
         <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
     </rowConstraints>
     <children>
-        <Button fx:id="lvl1Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton1" onMouseExited="#exitButton1" style="-fx-background-color: #4A7FB5;" text="1" textFill="#f8f9fa" GridPane.rowIndex="1">
+        <Button styleClass="menu-button" fx:id="lvl1Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="1" textFill="#f8f9fa" GridPane.rowIndex="1">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -30,7 +30,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl2Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton2" onMouseExited="#exitButton2" style="-fx-background-color: #4A7FB5;" text="2" textFill="#f8f9fa" GridPane.rowIndex="2">
+        <Button styleClass="menu-button" fx:id="lvl2Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="2" textFill="#f8f9fa" GridPane.rowIndex="2">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -41,7 +41,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl3Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton3" onMouseExited="#exitButton3" style="-fx-background-color: #4A7FB5;" text="3" textFill="#f8f9fa" GridPane.rowIndex="3">
+        <Button styleClass="menu-button" fx:id="lvl3Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="3" textFill="#f8f9fa" GridPane.rowIndex="3">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -52,7 +52,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl4Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton4" onMouseExited="#exitButton4" style="-fx-background-color: #4A7FB5;" text="4" textFill="#f8f9fa" GridPane.rowIndex="4">
+        <Button styleClass="menu-button" fx:id="lvl4Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="4" textFill="#f8f9fa" GridPane.rowIndex="4">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -63,7 +63,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl5Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton5" onMouseExited="#exitButton5" style="-fx-background-color: #4A7FB5;" text="5" textFill="#f8f9fa" GridPane.rowIndex="5">
+        <Button styleClass="menu-button" fx:id="lvl5Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="5" textFill="#f8f9fa" GridPane.rowIndex="5">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -74,7 +74,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl6Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton6" onMouseExited="#exitButton6" style="-fx-background-color: #4A7FB5;" text="6" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="1">
+        <Button styleClass="menu-button" fx:id="lvl6Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="6" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="1">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -85,7 +85,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl7Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton7" onMouseExited="#exitButton7" style="-fx-background-color: #4A7FB5;" text="7" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="2">
+        <Button styleClass="menu-button" fx:id="lvl7Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="7" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="2">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -96,7 +96,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl8Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton8" onMouseExited="#exitButton8" style="-fx-background-color: #4A7FB5;" text="8" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="3">
+        <Button styleClass="menu-button" fx:id="lvl8Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="8" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="3">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -107,7 +107,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl9Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#enterLevel1" onMouseEntered="#enterButton9" onMouseExited="#exitButton9" style="-fx-background-color: #4A7FB5;" text="9" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="4">
+        <Button styleClass="menu-button" fx:id="lvl9Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" text="9" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="4">
             <padding>
                 <Insets top="1.0" />
             </padding>
@@ -118,7 +118,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl10Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseEntered="#enterButton10" onMouseExited="#exitButton10" style="-fx-background-color: #4A7FB5;" text="10" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="5">
+        <Button styleClass="menu-button" fx:id="lvl10Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="10" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="5">
             <padding>
                 <Insets top="1.0" />
             </padding>

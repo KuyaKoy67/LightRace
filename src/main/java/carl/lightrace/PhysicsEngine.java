@@ -9,9 +9,6 @@ import java.util.List;
 
 public class PhysicsEngine {
 
-    public static final int MAX_BOUNCES = 50;
-    private static final double GRID_EDGE_DISTANCE = 600.0;
-
     @Getter
     private boolean bounceCapReached;
 
@@ -40,7 +37,7 @@ public class PhysicsEngine {
         Point2D origin = start;
         Point2D dir = direction.normalize();
 
-        for (int i = 0; i < MAX_BOUNCES; i++) {
+        for (int i = 0; i < GameConstants.MAX_BOUNCES; i++) {
             double closestT = Double.POSITIVE_INFINITY;
             Mirror closestMirror = null;
             ElementBlock closestBlock = null;
@@ -81,7 +78,7 @@ public class PhysicsEngine {
             }
 
             if (closestMirror == null && closestBlock == null) {
-                path.add(origin.add(dir.multiply(GRID_EDGE_DISTANCE)));
+                path.add(origin.add(dir.multiply(GameConstants.GRID_SIZE)));
                 return path;
             }
 
