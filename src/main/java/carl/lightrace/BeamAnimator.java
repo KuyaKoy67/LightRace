@@ -8,7 +8,7 @@ import java.util.List;
 
 public class BeamAnimator {
 
-    private static final double MAX_FRAME_SECONDS = 0.05;
+    private static final double MAX_FRAME_SECONDS = 0.033;
 
     public interface Listener {
         void onFrame(List<Point2D> drawn, double elapsed);
@@ -21,6 +21,9 @@ public class BeamAnimator {
 
     private final Point2D goal;
     private final double goalRadius;
+    private final double gridWidth;
+    private final double gridHeight;
+    private final double speedMultiplier;
     private final Listener listener;
     private final AnimationTimer timer;
 
@@ -31,9 +34,20 @@ public class BeamAnimator {
 
     public BeamAnimator(List<Point2D> path, List<ElementBlock> blocks,
                         Point2D goal, double goalRadius, Listener listener) {
+        this(path, blocks, goal, goalRadius,
+                GameConstants.DEFAULT_GRID_SIZE, GameConstants.DEFAULT_GRID_SIZE, 1.0, listener);
+    }
+
+    public BeamAnimator(List<Point2D> path, List<ElementBlock> blocks,
+                        Point2D goal, double goalRadius,
+                        double gridWidth, double gridHeight, double speedMultiplier,
+                        Listener listener) {
         this.path = path;
         this.goal = goal;
         this.goalRadius = goalRadius;
+        this.gridWidth = gridWidth;
+        this.gridHeight = gridHeight;
+        this.speedMultiplier = speedMultiplier;
         this.listener = listener;
 
         int count = path.size() - 1;
@@ -84,10 +98,11 @@ public class BeamAnimator {
     }
 
     private void step(double dt) {
+        Point2D prevHead = currentHead();
         double remaining = dt;
 
         while (remaining > 1e-12 && segment < segmentLength.length) {
-            double speed = GameConstants.BEAM_SPEED / segmentIndex[segment];
+            double speed = (GameConstants.BEAM_SPEED * speedMultiplier) / segmentIndex[segment];
             double distanceLeft = segmentLength[segment] - segmentDistance;
             double reach = speed * remaining;
 
@@ -107,11 +122,21 @@ public class BeamAnimator {
         Point2D head = currentHead();
         listener.onFrame(drawnPoints(head), elapsed);
 
-        if (head.distance(goal) <= goalRadius) {
+        if (segmentHitsCircle(prevHead, head, goal, goalRadius)) {
             finish(true);
         } else if (segment >= segmentLength.length || isOutsideGrid(head)) {
             finish(false);
         }
+    }
+
+    private boolean segmentHitsCircle(Point2D a, Point2D b, Point2D center, double radius) {
+        Point2D ab = b.subtract(a);
+        double lenSq = ab.dotProduct(ab);
+        if (lenSq == 0.0) {
+            return a.distance(center) <= radius;
+        }
+        double t = Math.max(0.0, Math.min(1.0, center.subtract(a).dotProduct(ab) / lenSq));
+        return a.add(ab.multiply(t)).distance(center) <= radius;
     }
 
     private Point2D currentHead() {
@@ -135,7 +160,7 @@ public class BeamAnimator {
     }
 
     private boolean isOutsideGrid(Point2D p) {
-        return p.getX() < 0 || p.getY() < 0 || p.getX() > GameConstants.GRID_SIZE || p.getY() > GameConstants.GRID_SIZE;
+        return p.getX() < 0 || p.getY() < 0 || p.getX() > gridWidth || p.getY() > gridHeight;
     }
 
     private void finish(boolean goalReached) {

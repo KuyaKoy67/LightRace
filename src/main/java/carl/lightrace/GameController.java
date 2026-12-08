@@ -5,14 +5,15 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import javafx.animation.AnimationTimer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
@@ -25,6 +26,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.QuadCurve;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -42,7 +46,6 @@ public class GameController implements Initializable {
     @FXML private ListView<String> toolBoxListView;
     @FXML private Pane placementPane;
 
-    private static final double SCALE = GameConstants.SCALE;
     private static final String STRAIGHT_TOOL = "StraightMirror";
     private static final String CURVED_TOOL = "CurvedMirror";
     private static final String STRAIGHT_NAME = "Straight Mirror";
@@ -59,6 +62,8 @@ public class GameController implements Initializable {
 
     private List<Point2D> beamPath = null;
     private BeamAnimator animator;
+    private AnimationTimer ambientTimer;
+    private double ambientTime = 0.0;
     private double laserAngle;
     private boolean levelCompleted = false;
 
@@ -66,8 +71,14 @@ public class GameController implements Initializable {
         levelSystem.setCurrentLevelIndex(index);
     }
 
+    private double getScale() {
+        return canvas.getWidth() / levelSystem.getCurrentLevel().getGridWidth();
+    }
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        placementPane.setClip(new Rectangle(canvas.getWidth(), canvas.getHeight()));
+
         syncToolbox();
         toolBoxListView.setOnDragDetected(e -> {
             if (toolBoxListView.getSelectionModel().isEmpty()) {
@@ -81,7 +92,8 @@ public class GameController implements Initializable {
 
         canvas.setOnDragOver(e -> e.acceptTransferModes(TransferMode.COPY));
         canvas.setOnDragDropped(e -> {
-            placeMirror(e.getDragboard().getString(), e.getX() / SCALE, e.getY() / SCALE);
+            double s = getScale();
+            placeMirror(e.getDragboard().getString(), e.getX() / s, e.getY() / s);
             e.setDropCompleted(true);
         });
 
@@ -89,7 +101,8 @@ public class GameController implements Initializable {
             if (playButton.isDisable()) {
                 return;
             }
-            Mirror hit = mirrorAt(new Point2D(e.getX() / SCALE, e.getY() / SCALE));
+            double s = getScale();
+            Mirror hit = mirrorAt(new Point2D(e.getX() / s, e.getY() / s));
             if (e.getButton() == MouseButton.SECONDARY) {
                 if (hit != null) {
                     mirrors.remove(hit);
@@ -97,7 +110,7 @@ public class GameController implements Initializable {
                 }
             } else if (hit != null) {
                 dragged = hit;
-                grabOffset = hit.getPosition().subtract(e.getX() / SCALE, e.getY() / SCALE);
+                grabOffset = hit.getPosition().subtract(e.getX() / s, e.getY() / s);
             } else {
                 aimLaser(e);
             }
@@ -108,13 +121,15 @@ public class GameController implements Initializable {
                 aimLaser(e);
                 return;
             }
-            Point2D pos = new Point2D(e.getX() / SCALE, e.getY() / SCALE).add(grabOffset);
+            double s = getScale();
+            Point2D pos = new Point2D(e.getX() / s, e.getY() / s).add(grabOffset);
             replace(dragged, dragged.copy(pos, dragged.getAngle()));
         });
 
         canvas.setOnMouseReleased(e -> dragged = null);
         canvas.setOnScroll(e -> {
-            Mirror hit = mirrorAt(new Point2D(e.getX() / SCALE, e.getY() / SCALE));
+            double s = getScale();
+            Mirror hit = mirrorAt(new Point2D(e.getX() / s, e.getY() / s));
             if (hit != null && !playButton.isDisable()) {
                 double turn = Math.signum(e.getDeltaY()) * Math.toRadians(5);
                 replace(hit, hit.copy(hit.getPosition(), hit.getAngle() + turn));
@@ -128,6 +143,24 @@ public class GameController implements Initializable {
                 changed();
             }
         });
+
+        ambientTimer = new AnimationTimer() {
+            private long last = 0;
+
+            @Override
+            public void handle(long now) {
+                if (last == 0) {
+                    last = now;
+                    return;
+                }
+                ambientTime += Math.min((now - last) / 1e9, 0.05);
+                last = now;
+                if (!playButton.isDisable()) {
+                    redraw();
+                }
+            }
+        };
+        ambientTimer.start();
 
         resetAngle();
         loadLevelUI();
@@ -161,7 +194,6 @@ public class GameController implements Initializable {
             toolBoxListView.getItems().add(CURVED_NAME);
         }
 
-        // Show what the object looks like and how many are left, instead of its name.
         toolBoxListView.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
@@ -178,13 +210,13 @@ public class GameController implements Initializable {
 
                 Node icon;
                 if (CURVED_TOOL.equals(tool)) {
-                    QuadCurve curve = new QuadCurve(0, 14, 30, -6, 60, 14);   // looks like the curved mirror
+                    QuadCurve curve = new QuadCurve(0, 14, 30, -6, 60, 14);
                     curve.setFill(Color.TRANSPARENT);
                     curve.setStroke(Color.GRAY);
                     curve.setStrokeWidth(6);
                     icon = curve;
                 } else {
-                    Line line = new Line(0, 0, 60, 0);                        // looks like the straight mirror
+                    Line line = new Line(0, 0, 60, 0);
                     line.setStroke(Color.GRAY);
                     line.setStrokeWidth(6);
                     icon = line;
@@ -196,7 +228,7 @@ public class GameController implements Initializable {
 
                 HBox box = new HBox(14, icon, count);
                 box.setAlignment(Pos.CENTER_LEFT);
-                box.setOpacity(left == 0 ? 0.4 : 1.0);       // dim when none are left
+                box.setOpacity(left == 0 ? 0.4 : 1.0);
 
                 setText(null);
                 setGraphic(box);
@@ -251,8 +283,9 @@ public class GameController implements Initializable {
     }
 
     private Mirror mirrorAt(Point2D p) {
+        double hitRadius = 14.0 / getScale();
         for (Mirror m : mirrors) {
-            if (m.distanceTo(p) < 12) {
+            if (m.distanceTo(p) < hitRadius) {
                 return m;
             }
         }
@@ -266,7 +299,7 @@ public class GameController implements Initializable {
     }
 
     private void changed() {
-        toolBoxListView.refresh();   // update the "how many left" count
+        toolBoxListView.refresh();
         beamPath = null;
         photon.setVisible(false);
         timeLabel.setText("Time : 0.00s");
@@ -293,8 +326,9 @@ public class GameController implements Initializable {
         }
 
         Level level = levelSystem.getCurrentLevel();
-        double dx = e.getX() / SCALE - level.getSourceX();
-        double dy = e.getY() / SCALE - level.getSourceY();
+        double s = getScale();
+        double dx = e.getX() / s - level.getSourceX();
+        double dy = e.getY() / s - level.getSourceY();
 
         if (Math.hypot(dx, dy) < 1) {
             return;
@@ -329,29 +363,37 @@ public class GameController implements Initializable {
         loadLevelUI();
 
         Level level = levelSystem.getCurrentLevel();
+        double s = getScale();
         Point2D start = new Point2D(level.getSourceX(), level.getSourceY());
         double radians = Math.toRadians(laserAngle);
         Point2D direction = new Point2D(Math.cos(radians), -Math.sin(radians));
         Point2D goal = new Point2D(level.getGoalX(), level.getGoalY());
 
         List<Point2D> fullPath = physicsEngine.simulate(start, direction, allMirrors(),
-                level.getInitialBlocks(), level.getInitialObstacles());
+                level.getInitialBlocks(), level.getInitialObstacles(),
+                level.getGridWidth(), level.getGridHeight());
         boolean blocked = physicsEngine.isWallHit();
-
         String bounceError = PlacementValidator.validateBounces(physicsEngine);
+
+        // Position photon before showing it so it never flashes at (0, 0) on frame 1
+        photon.setCenterX(start.getX() * s);
+        photon.setCenterY(start.getY() * s);
+        photon.setVisible(true);
 
         playButton.setDisable(true);
         angleSlider.setDisable(true);
-        photon.setVisible(true);
+
+        double speedScale = level.getGridWidth() / GameConstants.DEFAULT_GRID_SIZE;
 
         animator = new BeamAnimator(fullPath, level.getInitialBlocks(), goal, level.getGoalRad(),
+                level.getGridWidth(), level.getGridHeight(), speedScale,
                 new BeamAnimator.Listener() {
                     @Override
                     public void onFrame(List<Point2D> drawn, double elapsed) {
                         beamPath = drawn;
                         Point2D head = drawn.get(drawn.size() - 1);
-                        photon.setCenterX(head.getX() * SCALE);
-                        photon.setCenterY(head.getY() * SCALE);
+                        photon.setCenterX(head.getX() * s);
+                        photon.setCenterY(head.getY() * s);
                         timeLabel.setText(String.format("Time : %.2fs", elapsed));
                         redraw();
                     }
@@ -391,6 +433,9 @@ public class GameController implements Initializable {
         if (animator != null) {
             animator.stop();
         }
+        if (ambientTimer != null) {
+            ambientTimer.stop();
+        }
         App.setRoot("LevelSelectWindow");
     }
 
@@ -424,6 +469,9 @@ public class GameController implements Initializable {
         if (animator != null) {
             animator.stop();
         }
+        if (ambientTimer != null) {
+            ambientTimer.stop();
+        }
         levelSystem.nextLevel();
 
         try {
@@ -450,22 +498,30 @@ public class GameController implements Initializable {
 
     private void redraw() {
         Level level = levelSystem.getCurrentLevel();
+        double scale = getScale();
+        double gridW = level.getGridWidth();
+        double gridH = level.getGridHeight();
+
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gc.setFill(Color.LIGHTGRAY);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
         gc.save();
-        gc.scale(SCALE, SCALE);
+        gc.scale(scale, scale);
 
+        // Original white grid lines
         gc.setStroke(Color.WHITE);
         gc.setLineWidth(1);
-
-        for (double g = 0; g <= GameConstants.GRID_SIZE; g += GameConstants.GRID_LINE_SPACING) {
-            gc.strokeLine(g, 0, g, GameConstants.GRID_SIZE);
-            gc.strokeLine(0, g, GameConstants.GRID_SIZE, g);
+        for (double g = 0; g <= Math.max(gridW, gridH); g += GameConstants.GRID_LINE_SPACING) {
+            if (g <= gridW) {
+                gc.strokeLine(g, 0, g, gridH);
+            }
+            if (g <= gridH) {
+                gc.strokeLine(0, g, gridW, g);
+            }
         }
 
-        // Draw refractive element blocks (Water / Glass)
+        // Original Water / Glass block colors
         gc.setLineWidth(2);
         gc.setFont(Font.font("Arial", FontWeight.BOLD, 14));
         for (ElementBlock block : level.getInitialBlocks()) {
@@ -482,6 +538,7 @@ public class GameController implements Initializable {
             gc.fillText(String.format("n=%.2f", block.getRefractiveIndex()), bx + 8, by + 20);
         }
 
+        // Original Obstacle colors
         gc.setFill(Color.web("#2d2f30"));
         gc.setStroke(Color.web("#5e5959"));
         gc.setLineWidth(2);
@@ -492,25 +549,31 @@ public class GameController implements Initializable {
             gc.strokeRect(ox, oy, obs.getWidth(), obs.getHeight());
         }
 
+        // Original solid LIMEGREEN goal with gentle pulsating radius
         double r = level.getGoalRad();
+        double visualR = r * (1.0 + 0.12 * Math.sin(ambientTime * 4.0));
         gc.setFill(Color.LIMEGREEN);
-        gc.fillOval(level.getGoalX() - r, level.getGoalY() - r, 2 * r, 2 * r);
+        gc.fillOval(level.getGoalX() - visualR, level.getGoalY() - visualR, 2 * visualR, 2 * visualR);
+
+        // Original RED laser source
         gc.setFill(Color.RED);
         gc.fillOval(level.getSourceX() - 12, level.getSourceY() - 12, 24, 24);
 
-        // Preset (locked) mirrors
+        // Original Preset (locked) mirrors
+        gc.setLineCap(StrokeLineCap.ROUND);
         gc.setStroke(Color.DARKSLATEGRAY);
         gc.setLineWidth(6);
         for (Mirror m : level.getInitialMirrors()) {
             drawMirror(gc, m);
         }
 
-        // Player-placed mirrors
+        // Original Player-placed mirrors
         gc.setStroke(Color.GRAY);
         for (Mirror m : mirrors) {
             drawMirror(gc, m);
         }
 
+        // Original Aiming guide and angle label colors
         if (beamPath == null) {
             double radians = Math.toRadians(laserAngle);
             double endX = level.getSourceX() + 70 * Math.cos(radians);
@@ -519,14 +582,17 @@ public class GameController implements Initializable {
             gc.setLineWidth(3);
             gc.strokeLine(level.getSourceX(), level.getSourceY(), endX, endY);
 
-            double textX = Math.max(10, Math.min(level.getSourceX() + 20, GameConstants.GRID_SIZE - 180));
-            double textY = Math.max(30, Math.min(level.getSourceY() - 20, GameConstants.GRID_SIZE - 10));
+            double textX = Math.max(10, Math.min(level.getSourceX() + 20, gridW - 180));
+            double textY = Math.max(30, Math.min(level.getSourceY() - 20, gridH - 10));
             gc.setFill(Color.BLACK);
             gc.setFont(new Font(24));
             gc.fillText(String.format("Angle: %.1f°", laserAngle), textX, textY);
         }
 
-        if (beamPath != null) {
+        // Classic solid RED laser beam with rounded bounce vertices
+        if (beamPath != null && beamPath.size() > 1) {
+            gc.setLineCap(StrokeLineCap.ROUND);
+            gc.setLineJoin(StrokeLineJoin.ROUND);
             gc.setStroke(Color.RED);
             gc.setLineWidth(3);
             for (int i = 0; i < beamPath.size() - 1; i++) {
