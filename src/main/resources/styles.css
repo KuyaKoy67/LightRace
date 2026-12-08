@@ -1,47 +1,88 @@
-/* Hover colors for every button in the game. Put this file next to the .fxml files. */
+/* Old UI background/panel colors paired with the updated button designs */
+
+.root-pane {
+    -fx-background-color: #000080;
+}
+
+.bar-pane {
+    -fx-background-color: #4A7FB5;
+}
+
+.toolbox-list {
+    -fx-background-color: #4A7FB5;
+    -fx-control-inner-background: white;
+    -fx-control-inner-background-alt: white;
+    -fx-selection-bar: #6fa3d8;
+    -fx-selection-bar-non-focused: #6fa3d8;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
 
 .menu-button {
-    -fx-background-color: #4A7FB5;
+    -fx-background-color: #2563eb;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
 .menu-button:hover {
-    -fx-background-color: #6fa3d8;
+    -fx-background-color: #3b82f6;
+}
+
+.boss-button {
+    -fx-background-color: linear-gradient(to right, #991b1b, #be123c);
+    -fx-background-radius: 8;
+    -fx-border-color: #fbbf24;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+    -fx-cursor: hand;
+}
+
+.boss-button:hover {
+    -fx-background-color: linear-gradient(to right, #b91c1c, #e11d48);
 }
 
 .info-button {
-    -fx-background-color: #4A7FB5;
+    -fx-background-color: #2563eb;
     -fx-background-radius: 50em;
+    -fx-cursor: hand;
 }
 
 .info-button:hover {
-    -fx-background-color: #6fa3d8;
+    -fx-background-color: #3b82f6;
 }
 
 .play-button {
-    -fx-background-color: #76d166;
+    -fx-background-color: #16a34a;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
 .play-button:hover {
-    -fx-background-color: #b9f0c3;
+    -fx-background-color: #22c55e;
 }
 
 .reset-button {
-    -fx-background-color: #e33030;
+    -fx-background-color: #dc2626;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
 .reset-button:hover {
-    -fx-background-color: #e66060;
+    -fx-background-color: #ef4444;
 }
 
 .return-button {
-    -fx-background-color: #82a7dc;
+    -fx-background-color: #475569;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
 .return-button:hover {
-    -fx-background-color: #afd8f0;
+    -fx-background-color: #64748b;
 }
 
 .menu-button:pressed,
+.boss-button:pressed,
 .play-button:pressed,
 .reset-button:pressed,
 .return-button:pressed,

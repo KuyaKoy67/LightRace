@@ -19,7 +19,7 @@ public class LevelSystem {
     }
 
     /**
-     * Initializes Levels 1-3 (mirrors) and Levels 4-6 (grid-aligned refraction puzzles).
+     * Initializes Levels 1-9 and Level 10 (900x900 grand finale).
      */
     private void initializeLevels() {
         List<Mirror> level1Mirrors = new ArrayList<>();
@@ -146,11 +146,12 @@ public class LevelSystem {
                 level5Tools
         );
 
+        // Level 6: "The Twin-Prism Vault" — Water block spans flush from left border (x=0) to Obstacle 1 (x=200)
         List<Mirror> level6Mirrors = List.of(
                 new StraightMirror(new Point2D(440.0, 20.0), Math.toRadians(-30), 90.0)
         );
         List<ElementBlock> level6Blocks = List.of(
-                new ElementBlock(new Point2D(150.0, 200.0), 100.0, 150.0, 1.33, "Water"),
+                new ElementBlock(new Point2D(100.0, 200.0), 200.0, 150.0, 1.33, "Water"),
                 new ElementBlock(new Point2D(400.0, 125.0), 100.0, 150.0, 1.50, "Glass")
         );
         List<Obstacle> level6Obstacles = List.of(
@@ -225,18 +226,19 @@ public class LevelSystem {
                 level8Tools
         );
 
-        // Level 9: "The Optical Singularity" — Preset CurvedMirror + Placed Curved & Straight Mirrors + Water & Glass
+        // Level 9: "The Optical Singularity" — Sealed bottom/top/right gaps so both mirrors + Water & Glass are required
         List<Mirror> level9Mirrors = List.of(
                 new CurvedMirror(new Point2D(125.0, 125.0), Math.toRadians(-45), 110.0, 80.0)
         );
         List<ElementBlock> level9Blocks = List.of(
-                new ElementBlock(new Point2D(275.0, 140.0), 120.0, 100.0, 1.33, "Water"),
-                new ElementBlock(new Point2D(435.0, 315.0), 120.0, 120.0, 1.50, "Glass")
+                new ElementBlock(new Point2D(265.0, 130.0), 120.0, 110.0, 1.33, "Water"),
+                new ElementBlock(new Point2D(415.0, 390.0), 135.0, 120.0, 1.50, "Glass")
         );
         List<Obstacle> level9Obstacles = List.of(
-                new Obstacle(new Point2D(175.0, 375.0), 40.0, 350.0),
-                new Obstacle(new Point2D(300.0, 275.0), 120.0, 80.0),
-                new Obstacle(new Point2D(465.0, 100.0), 30.0, 150.0)
+                new Obstacle(new Point2D(175.0, 390.0), 40.0, 420.0),
+                new Obstacle(new Point2D(300.0, 265.0), 140.0, 80.0),
+                new Obstacle(new Point2D(465.0, 125.0), 30.0, 250.0),
+                new Obstacle(new Point2D(565.0, 310.0), 70.0, 35.0)
         );
         Map<String, Integer> level9Tools = new HashMap<>();
         level9Tools.put("CurvedMirror", 1);
@@ -255,20 +257,23 @@ public class LevelSystem {
                 level9Tools
         );
 
-        // Level 10: "The Fiber Gauntlet" — preset mirror, glass light-pipe (total internal
-        // reflection), water slab, sealed goal chamber. Needs ALL three tools.
+        // Level 10: "The Grand Prism Fortress" — Wall-to-wall Water blocks seal the left and middle corridors
+        double size = GameConstants.LARGE_GRID_SIZE;
         List<Mirror> level10Mirrors = List.of(
-                new StraightMirror(new Point2D(50.0, 60.0), Math.toRadians(-30), 70.0)
+                new CurvedMirror(new Point2D(450.0, 65.0), 0.0, GameConstants.MIRROR_LENGTH, -GameConstants.CURVE_RADIUS),
+                new StraightMirror(new Point2D(665.0, 835.0), Math.toRadians(35), GameConstants.MIRROR_LENGTH)
         );
         List<ElementBlock> level10Blocks = List.of(
-                new ElementBlock(new Point2D(300.0, 330.0), 60.0, 300.0, 1.50, "Glass"),   // the "fiber"
-                new ElementBlock(new Point2D(532.5, 400.0), 100.0, 100.0, 1.33, "Water")   // plugs the right corridor
+                new ElementBlock(new Point2D(140.0, 390.0), 280.0, 220.0, 1.33, "Water"),
+                new ElementBlock(new Point2D(450.0, 335.0), 260.0, 190.0, 1.33, "Water"),
+                new ElementBlock(new Point2D(450.0, 635.0), 160.0, 210.0, 1.50, "Glass"),
+                new ElementBlock(new Point2D(715.0, 425.0), 160.0, 175.0, 1.50, "Glass")
         );
         List<Obstacle> level10Obstacles = List.of(
-                new Obstacle(new Point2D(200.0, 400.0), 130.0, 440.0),   // left of the fiber
-                new Obstacle(new Point2D(400.0, 330.0), 130.0, 300.0),   // right of the fiber
-                new Obstacle(new Point2D(532.5, 115.0), 135.0, 20.0),    // floor of the goal chamber
-                new Obstacle(new Point2D(370.0, 90.0), 70.0, 180.0)      // seals the pocket from the left
+                new Obstacle(new Point2D(300.0, 310.0), 40.0, 620.0),
+                new Obstacle(new Point2D(600.0, 580.0), 40.0, 640.0),
+                new Obstacle(new Point2D(740.0, 165.0), 40.0, 330.0),
+                new Obstacle(new Point2D(810.0, 540.0), 180.0, 40.0)
         );
         Map<String, Integer> level10Tools = new HashMap<>();
         level10Tools.put("StraightMirror", 2);
@@ -276,11 +281,12 @@ public class LevelSystem {
 
         Level level10 = new Level(
                 10,
-                "The Fiber Gauntlet",
-                50.0, 550.0,       // source (bottom-left)
-                1.0, -1.0,         // starting aim: hits the left wall, so the player must act
-                555.0, 55.0,       // goal (sealed chamber, top-right)
+                "The Grand Prism Fortress",
+                60.0, 120.0,
+                1.0, 0.0,
+                825.0, 780.0,
                 25.0,
+                size, size,
                 level10Mirrors,
                 level10Blocks,
                 level10Obstacles,
@@ -299,9 +305,6 @@ public class LevelSystem {
         levels.add(level10);
     }
 
-    /**
-     * Returns the currently active Level instance.
-     */
     public Level getCurrentLevel() {
         if (levels.isEmpty() || currentIndex < 0 || currentIndex >= levels.size()) {
             return null;
@@ -309,9 +312,6 @@ public class LevelSystem {
         return levels.get(currentIndex);
     }
 
-    /**
-     * Advances to the next level if available.
-     */
     public boolean nextLevel() {
         if (currentIndex < levels.size() - 1) {
             currentIndex++;
@@ -320,9 +320,6 @@ public class LevelSystem {
         return false;
     }
 
-    /**
-     * Returns to the previous level if available.
-     */
     public boolean previousLevel() {
         if (currentIndex > 0) {
             currentIndex--;
