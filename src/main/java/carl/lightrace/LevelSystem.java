@@ -255,6 +255,38 @@ public class LevelSystem {
                 level9Tools
         );
 
+        // Level 10: "The Fiber Gauntlet" — preset mirror, glass light-pipe (total internal
+        // reflection), water slab, sealed goal chamber. Needs ALL three tools.
+        List<Mirror> level10Mirrors = List.of(
+                new StraightMirror(new Point2D(50.0, 60.0), Math.toRadians(-30), 70.0)
+        );
+        List<ElementBlock> level10Blocks = List.of(
+                new ElementBlock(new Point2D(300.0, 330.0), 60.0, 300.0, 1.50, "Glass"),   // the "fiber"
+                new ElementBlock(new Point2D(532.5, 400.0), 100.0, 100.0, 1.33, "Water")   // plugs the right corridor
+        );
+        List<Obstacle> level10Obstacles = List.of(
+                new Obstacle(new Point2D(200.0, 400.0), 130.0, 440.0),   // left of the fiber
+                new Obstacle(new Point2D(400.0, 330.0), 130.0, 300.0),   // right of the fiber
+                new Obstacle(new Point2D(532.5, 115.0), 135.0, 20.0),    // floor of the goal chamber
+                new Obstacle(new Point2D(370.0, 90.0), 70.0, 180.0)      // seals the pocket from the left
+        );
+        Map<String, Integer> level10Tools = new HashMap<>();
+        level10Tools.put("StraightMirror", 2);
+        level10Tools.put("CurvedMirror", 1);
+
+        Level level10 = new Level(
+                10,
+                "The Fiber Gauntlet",
+                50.0, 550.0,       // source (bottom-left)
+                1.0, -1.0,         // starting aim: hits the left wall, so the player must act
+                555.0, 55.0,       // goal (sealed chamber, top-right)
+                25.0,
+                level10Mirrors,
+                level10Blocks,
+                level10Obstacles,
+                level10Tools
+        );
+
         levels.add(level1);
         levels.add(level2);
         levels.add(level3);
@@ -264,6 +296,7 @@ public class LevelSystem {
         levels.add(level7);
         levels.add(level8);
         levels.add(level9);
+        levels.add(level10);
     }
 
     /**
