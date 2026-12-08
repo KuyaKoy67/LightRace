@@ -7,14 +7,12 @@ import java.util.List;
 
 /**
  * A mirror shaped like a piece of a circle (an arc).
- *
  * position = the middle of the arc (its "apex")
  * angle    = direction of the surface at the apex (like a straight mirror)
  * length   = width of the arc, measured as the straight line between its ends
  * radius   = size of the circle. The sign says which way the arc bulges:
  *            positive = the circle's center is on the normal side
  *            (angle + 90 degrees), negative = the other side.
- *
  * Light bounces off both faces. Whether the mirror acts as convex (spreads
  * light) or concave (focuses light) depends on which face the beam hits.
  */
@@ -29,6 +27,13 @@ public class CurvedMirror extends Mirror {
     private final double halfSpan;          // half the arc's angle, in radians
     private final double cosHalfSpan;
 
+    /**
+     * Makes a curved mirror.
+     * @param position the middle of the arc
+     * @param angle the direction of the surface at the middle, in radians
+     * @param length the straight-line width of the arc
+     * @param curvatureRadius the size of the circle; the sign sets which way it bulges
+     */
     public CurvedMirror(Point2D position, double angle, double length, double curvatureRadius) {
         super(position, angle, length);
         this.curvatureRadius = curvatureRadius;
@@ -45,16 +50,31 @@ public class CurvedMirror extends Mirror {
         this.cosHalfSpan = Math.cos(halfSpan);
     }
 
+    /**
+     * Makes a new curved mirror with the same size and curve, but at a new
+     * position and angle.
+     * @param newPosition the new middle of the arc
+     * @param newAngle the new angle, in radians
+     * @return the new mirror
+     */
     @Override
     public Mirror copy(Point2D newPosition, double newAngle) {
         return new CurvedMirror(newPosition, newAngle, length, curvatureRadius);
     }
 
+    /**
+     * Gets the circle radius, including its sign.
+     * @return the curvature radius
+     */
     public double getCurvatureRadius() {
         return curvatureRadius;
     }
 
-    /** Point on the arc, at an angle offset from the apex (radians). */
+    /**
+     * Finds a point on the arc.
+     * @param offset how far to turn away from the middle of the arc, in radians
+     * @return the point on the arc
+     */
     private Point2D arcPoint(double offset) {
         double cos = Math.cos(offset);
         double sin = Math.sin(offset);
@@ -64,16 +84,28 @@ public class CurvedMirror extends Mirror {
         return center.add(rotated.multiply(radius));
     }
 
+    /**
+     * Gets one end of the arc.
+     * @return the start point of the arc
+     */
     @Override
     public Point2D getStart() {
         return arcPoint(-halfSpan);
     }
 
+    /**
+     * Gets the other end of the arc.
+     * @return the end point of the arc
+     */
     @Override
     public Point2D getEnd() {
         return arcPoint(halfSpan);
     }
 
+    /**
+     * Gets many points along the arc, so it can be drawn and checked as a curve.
+     * @return the points along the arc, from start to end
+     */
     @Override
     public List<Point2D> getOutline() {
         List<Point2D> points = new ArrayList<>();
@@ -84,15 +116,22 @@ public class CurvedMirror extends Mirror {
         return points;
     }
 
+    /**
+     * Checks if a point on the circle is part of the arc (and not the rest of the circle).
+     * @param point a point on the circle
+     * @return true if the point is on the arc
+     */
     private boolean isOnArc(Point2D point) {
         Point2D fromCenter = point.subtract(center).normalize();
         return fromCenter.dotProduct(apexDirection) >= cosHalfSpan - 1e-9;
     }
 
     /**
-     * Ray-circle intersection, keeping only hits that lie on the arc.
-     * Both crossings of the circle are tried, because the near one may miss
-     * the arc while the far one hits it.
+     * Finds where a beam hits the arc. Both crossings of the circle are tried,
+     * because the near one may miss the arc while the far one hits it.
+     * @param origin where the beam starts
+     * @param direction the beam's direction (unit vector)
+     * @return the distance to the hit, or infinity if the beam misses
      */
     @Override
     public double intersect(Point2D origin, Point2D direction) {
@@ -119,8 +158,11 @@ public class CurvedMirror extends Mirror {
     }
 
     /**
-     * Reflects the beam using the surface normal at the exact hit point
-     * (the line from the circle's center to the hit point).
+     * Bounces a beam off the arc, using the angle of the surface at the exact
+     * spot that was hit.
+     * @param direction the beam's direction before the hit (unit vector)
+     * @param hitPoint where the beam hit the arc
+     * @return the beam's direction after the bounce (unit vector)
      */
     @Override
     public Point2D reflect(Point2D direction, Point2D hitPoint) {

@@ -6,6 +6,10 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Works out the path the laser beam takes through the level.
+ * It follows the beam until it hits a wall, leaves the grid, or has bounced too many times.
+ */
 public class PhysicsEngine {
 
     @Getter
@@ -15,12 +19,35 @@ public class PhysicsEngine {
     @Getter
     private boolean wallHit;
 
+    /**
+     * Calculates the beam's path on a standard 600 x 600 grid.
+     * @param start where the beam starts
+     * @param direction the beam's starting direction
+     * @param mirrors the mirrors in play
+     * @param blocks the water and glass blocks
+     * @param obstacles the walls
+     * @return the points where the beam starts, bends, bounces or ends
+     */
     public List<Point2D> simulate(Point2D start, Point2D direction, List<Mirror> mirrors,
                                   List<ElementBlock> blocks, List<Obstacle> obstacles) {
         return simulate(start, direction, mirrors, blocks, obstacles,
                 GameConstants.DEFAULT_GRID_SIZE, GameConstants.DEFAULT_GRID_SIZE);
     }
 
+    /**
+     * Calculates the beam's path on a grid of any size. Each time the beam
+     * hits a mirror it bounces, and each time it hits a block it bends. The
+     * path ends at a wall, when the beam leaves the grid, or after the
+     * maximum number of bounces.
+     * @param start where the beam starts
+     * @param direction the beam's starting direction
+     * @param mirrors the mirrors in play
+     * @param blocks the water and glass blocks
+     * @param obstacles the walls
+     * @param gridWidth the width of the grid
+     * @param gridHeight the height of the grid
+     * @return the points where the beam starts, bends, bounces or ends
+     */
     public List<Point2D> simulate(Point2D start, Point2D direction, List<Mirror> mirrors,
                                   List<ElementBlock> blocks, List<Obstacle> obstacles,
                                   double gridWidth, double gridHeight) {

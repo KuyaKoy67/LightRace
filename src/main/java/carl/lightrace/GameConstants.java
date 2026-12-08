@@ -1,8 +1,8 @@
 package carl.lightrace;
 
 /**
- * Shared constants for Light Race.
- * Levels 1-9 use a 600x600 world grid; Level 10 expands to a 900x900 arena.
+ * Numbers that are shared across the game, such as grid sizes and beam speed.
+ * Levels 1-9 use a 600x600 grid; Level 10 uses a larger 900x900 grid.
  */
 public final class GameConstants {
     public static final double DEFAULT_GRID_SIZE = 600.0;
@@ -14,6 +14,9 @@ public final class GameConstants {
     public static final double MIRROR_LENGTH = 100.0;
     public static final double CURVE_RADIUS = 80.0;
 
+    /**
+     * Private so nobody can make an object of this class. It only holds constants.
+     */
     private GameConstants() {
     }
 }

@@ -3,6 +3,10 @@ package carl.lightrace;
 import javafx.geometry.Point2D;
 import lombok.Getter;
 
+/**
+ * A solid wall (rectangle) that stops the laser beam.
+ * Getters are made by Lombok's @Getter.
+ */
 @Getter
 public class Obstacle {
     private final Point2D position; // center of the wall
@@ -10,12 +14,25 @@ public class Obstacle {
     private final double height;
     private static final double tolerance = 0.000001;
 
+    /**
+     * Makes a wall.
+     * @param position the center of the wall
+     * @param width the width of the wall
+     * @param height the height of the wall
+     */
     public Obstacle(Point2D position, double width, double height) {
         this.position = position;
         this.width = width;
         this.height = height;
     }
 
+    /**
+     * Finds where a beam hits the wall.
+     * @param origin where the beam starts
+     * @param direction the beam's direction (unit vector)
+     * @return the distance to the hit, 0 if the beam starts inside the wall,
+     *         or infinity if the beam misses
+     */
     public double intersect(Point2D origin, Point2D direction) {
         double left   = position.getX() - width / 2.0;
         double right  = position.getX() + width / 2.0;
