@@ -37,7 +37,7 @@ public class App extends Application {
         oldRoot.setDisable(true);
         container.getChildren().add(0, newRoot);
 
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(500), oldRoot);
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(150), oldRoot);
         fadeOut.setFromValue(1.0);
         fadeOut.setToValue(0.0);
         fadeOut.setOnFinished(e -> container.getChildren().remove(oldRoot));

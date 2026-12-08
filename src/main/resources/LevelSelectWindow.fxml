@@ -118,7 +118,7 @@
                 <Insets bottom="5.0" top="5.0" />
             </GridPane.margin>
         </Button>
-        <Button fx:id="lvl10Button" alignment="CENTER" disable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="menu-button" text="10" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="5">
+        <Button fx:id="lvl10Button" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#selectLevel" styleClass="menu-button" text="10" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.rowIndex="5">
             <padding>
                 <Insets top="1.0" />
             </padding>
