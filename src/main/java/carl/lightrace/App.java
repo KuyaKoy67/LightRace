@@ -19,6 +19,7 @@ public class App extends Application {
 
     private static Scene scene;
     private static StackPane container;
+    private static boolean transitioning = false;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -31,7 +32,13 @@ public class App extends Application {
     }
 
     static void setRoot(String fxml) throws IOException {
-        Parent newRoot = loadFXML(fxml);
+        if (transitioning) {
+            return; // a screen change is already running, ignore spam clicks
+        }
+
+        Parent newRoot = loadFXML(fxml);   // load first so a failed load can't leave the flag stuck
+        transitioning = true;
+
         Parent oldRoot = (Parent) container.getChildren().get(container.getChildren().size() - 1);
 
         oldRoot.setDisable(true);
@@ -40,7 +47,10 @@ public class App extends Application {
         FadeTransition fadeOut = new FadeTransition(Duration.millis(500), oldRoot);
         fadeOut.setFromValue(1.0);
         fadeOut.setToValue(0.0);
-        fadeOut.setOnFinished(e -> container.getChildren().remove(oldRoot));
+        fadeOut.setOnFinished(e -> {
+            container.getChildren().remove(oldRoot);
+            transitioning = false;
+        });
         fadeOut.play();
     }
 
