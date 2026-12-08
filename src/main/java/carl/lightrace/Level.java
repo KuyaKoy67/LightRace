@@ -19,6 +19,8 @@ public class Level {
     private double goalX;
     private double goalY;
     private double goalRad;
+    private double gridWidth;
+    private double gridHeight;
     private List<Mirror> initialMirrors;
     private List<ElementBlock> initialBlocks;
     private List<Obstacle> initialObstacles;
@@ -28,6 +30,19 @@ public class Level {
                  double sourceX, double sourceY,
                  double sourceDirX, double sourceDirY,
                  double goalX, double goalY, double goalRadius,
+                 List<Mirror> initialMirrors, List<ElementBlock> initialBlocks,
+                 List<Obstacle> initialObstacles, Map<String, Integer> availableTools) {
+        this(levelNumber, title, sourceX, sourceY, sourceDirX, sourceDirY,
+                goalX, goalY, goalRadius,
+                GameConstants.DEFAULT_GRID_SIZE, GameConstants.DEFAULT_GRID_SIZE,
+                initialMirrors, initialBlocks, initialObstacles, availableTools);
+    }
+
+    public Level(int levelNumber, String title,
+                 double sourceX, double sourceY,
+                 double sourceDirX, double sourceDirY,
+                 double goalX, double goalY, double goalRadius,
+                 double gridWidth, double gridHeight,
                  List<Mirror> initialMirrors, List<ElementBlock> initialBlocks,
                  List<Obstacle> initialObstacles, Map<String, Integer> availableTools) {
 
@@ -48,6 +63,8 @@ public class Level {
         this.goalX = goalX;
         this.goalY = goalY;
         this.goalRad = goalRadius;
+        this.gridWidth = gridWidth;
+        this.gridHeight = gridHeight;
 
         this.initialMirrors = initialMirrors != null ? List.copyOf(initialMirrors) : List.of();
         this.initialBlocks = initialBlocks != null ? List.copyOf(initialBlocks) : List.of();

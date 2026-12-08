@@ -1,7 +1,6 @@
 package carl.lightrace;
 
 import javafx.geometry.Point2D;
-
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -16,19 +15,15 @@ public class PhysicsEngine {
     @Getter
     private boolean wallHit;
 
-    /**
-     * Simulates the light beam's path through the level, handling mirrors,
-     * element blocks (water/glass) and walls. The path stops at the first wall.
-     *
-     * @param start starting coordinate of the beam
-     * @param direction initial direction unit vector
-     * @param mirrors list of mirrors in the level
-     * @param blocks list of water/glass element blocks in the level
-     * @param obstacles list of walls that absorb the beam
-     * @return list of points representing the full path of the beam
-     */
     public List<Point2D> simulate(Point2D start, Point2D direction, List<Mirror> mirrors,
                                   List<ElementBlock> blocks, List<Obstacle> obstacles) {
+        return simulate(start, direction, mirrors, blocks, obstacles,
+                GameConstants.DEFAULT_GRID_SIZE, GameConstants.DEFAULT_GRID_SIZE);
+    }
+
+    public List<Point2D> simulate(Point2D start, Point2D direction, List<Mirror> mirrors,
+                                  List<ElementBlock> blocks, List<Obstacle> obstacles,
+                                  double gridWidth, double gridHeight) {
         bounceCapReached = false;
         wallHit = false;
         List<Point2D> path = new ArrayList<>();
@@ -36,6 +31,7 @@ public class PhysicsEngine {
 
         Point2D origin = start;
         Point2D dir = direction.normalize();
+        double maxEscapeDistance = Math.hypot(gridWidth, gridHeight) + 50.0;
 
         for (int i = 0; i < GameConstants.MAX_BOUNCES; i++) {
             double closestT = Double.POSITIVE_INFINITY;
@@ -78,7 +74,7 @@ public class PhysicsEngine {
             }
 
             if (closestMirror == null && closestBlock == null) {
-                path.add(origin.add(dir.multiply(GameConstants.GRID_SIZE)));
+                path.add(origin.add(dir.multiply(maxEscapeDistance)));
                 return path;
             }
 

@@ -7,7 +7,6 @@ import java.util.List;
 
 public class PlacementValidator {
     private static final double MIN_GAP = 2.0;
-
     private static final double SOURCE_CLEARANCE = 15.0;
 
     public static String validateToolAvailable(Level level, String toolName, int alreadyPlaced) {
@@ -18,20 +17,11 @@ public class PlacementValidator {
         return null;
     }
 
-    /**
-     * Checks that a mirror can sit where the player wants it.
-     * Uses the mirror's real outline, so curved mirrors are checked along their arc.
-     *
-     * @param candidate     the mirror the player is placing or moving
-     * @param level         the current level
-     * @param placedMirrors the other mirrors the player already placed
-     * @return an error message, or null when the placement is fine
-     */
     public static String validateMirror(Mirror candidate, Level level, List<Mirror> placedMirrors) {
         List<Point2D> outline = candidate.getOutline();
 
         for (Point2D p : outline) {
-            if (!inGrid(p)) {
+            if (!inGrid(p, level)) {
                 return "The mirror must stay inside the grid.";
             }
         }
@@ -75,9 +65,9 @@ public class PlacementValidator {
         return null;
     }
 
-    private static boolean inGrid(Point2D p) {
-        return p.getX() >= 0 && p.getX() <= GameConstants.GRID_SIZE
-                && p.getY() >= 0 && p.getY() <= GameConstants.GRID_SIZE;
+    private static boolean inGrid(Point2D p, Level level) {
+        return p.getX() >= 0 && p.getX() <= level.getGridWidth()
+                && p.getY() >= 0 && p.getY() <= level.getGridHeight();
     }
 
     private static double[] rect(ElementBlock b) {

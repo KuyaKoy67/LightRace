@@ -7,21 +7,21 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.text.*?>
 
-<GridPane fx:id="gridPane" hgap="5.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="450.0" prefWidth="525.0" style="-fx-background-color: #000080;" vgap="5.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="carl.lightrace.GameController">
+<GridPane fx:id="gridPane" hgap="5.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="640.0" prefWidth="740.0" styleClass="root-pane" vgap="5.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="carl.lightrace.GameController">
     <columnConstraints>
-        <ColumnConstraints hgrow="SOMETIMES" maxWidth="468.5999755859375" minWidth="10.0" prefWidth="175.2000244140625" />
-        <ColumnConstraints hgrow="SOMETIMES" maxWidth="468.5999755859375" minWidth="10.0" prefWidth="170.8" />
-        <ColumnConstraints hgrow="SOMETIMES" maxWidth="295.20001220703125" minWidth="10.0" prefWidth="153.2" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="270.0" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="265.0" />
+        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="179.0" />
     </columnConstraints>
     <rowConstraints>
-        <RowConstraints maxHeight="140.60001220703126" minHeight="10.0" prefHeight="35.2" vgrow="SOMETIMES" />
-        <RowConstraints maxHeight="292.8000389099121" minHeight="10.0" prefHeight="275.6" vgrow="SOMETIMES" />
-        <RowConstraints maxHeight="46.39999999999998" minHeight="10.0" prefHeight="34.0" vgrow="SOMETIMES" />
-        <RowConstraints maxHeight="44.39999999999998" minHeight="10.0" prefHeight="31.80000000000001" vgrow="SOMETIMES" />
-        <RowConstraints maxHeight="77.80000000000001" minHeight="10.0" prefHeight="33.39999999999998" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="10.0" prefHeight="38.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="10.0" prefHeight="450.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="10.0" prefHeight="40.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="10.0" prefHeight="40.0" vgrow="SOMETIMES" />
+        <RowConstraints minHeight="10.0" prefHeight="36.0" vgrow="SOMETIMES" />
     </rowConstraints>
     <children>
-        <Pane fx:id="levelTimePane" prefHeight="37.0" prefWidth="332.0" style="-fx-background-color: #4A7FB5;" GridPane.columnSpan="2">
+        <Pane fx:id="levelTimePane" prefHeight="38.0" prefWidth="540.0" styleClass="bar-pane" GridPane.columnSpan="2">
             <opaqueInsets>
                 <Insets right="3.0" />
             </opaqueInsets>
@@ -30,8 +30,9 @@
             </GridPane.margin>
             <padding>
                 <Insets right="2.0" />
-            </padding></Pane>
-        <HBox alignment="CENTER_LEFT" spacing="8.0" style="-fx-background-color: #4A7FB5;" GridPane.columnSpan="2" GridPane.rowIndex="4">
+            </padding>
+        </Pane>
+        <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="bar-pane" GridPane.columnSpan="2" GridPane.rowIndex="4">
             <children>
                 <Label prefHeight="39.0" prefWidth="71.0" text="Laser :" textFill="#f8f9fa">
                     <font>
@@ -41,52 +42,50 @@
                         <Insets left="15.0" />
                     </HBox.margin>
                 </Label>
-                <Slider fx:id="angleSlider" majorTickUnit="90.0" max="360.0" minorTickCount="8" prefHeight="27.0" prefWidth="179.0" showTickMarks="true" HBox.hgrow="ALWAYS">
+                <Slider fx:id="angleSlider" majorTickUnit="90.0" max="360.0" minorTickCount="8" prefHeight="27.0" prefWidth="260.0" showTickMarks="true" HBox.hgrow="ALWAYS">
                     <HBox.margin>
                         <Insets top="8.0" />
-                    </HBox.margin></Slider>
-                <Label fx:id="angleLabel" alignment="CENTER" prefHeight="35.0" prefWidth="70.0" text="0.0°" textFill="WHITE">
+                    </HBox.margin>
+                </Slider>
+                <Label fx:id="angleLabel" alignment="CENTER" prefHeight="35.0" prefWidth="75.0" text="0.0°" textFill="WHITE">
                     <font>
                         <Font name="Arial Bold" size="17.0" />
                     </font>
                 </Label>
             </children>
         </HBox>
-        <ListView fx:id="toolBoxListView" maxHeight="290.0" maxWidth="1.7976931348623157E308" prefHeight="263.0" prefWidth="123.0" style="-fx-background-color: #4A7FB5; -fx-control-inner-background: white; -fx-control-inner-background-alt: white; -fx-selection-bar: #6fa3d8; -fx-selection-bar-non-focused: #6fa3d8; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;" GridPane.columnIndex="2" GridPane.rowIndex="1">
+        <ListView fx:id="toolBoxListView" maxHeight="450.0" maxWidth="1.7976931348623157E308" prefHeight="450.0" prefWidth="179.0" styleClass="toolbox-list" GridPane.columnIndex="2" GridPane.rowIndex="1">
             <padding>
                 <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
             </padding>
-            <GridPane.margin>
-                <Insets />
-            </GridPane.margin>
         </ListView>
-        <Button styleClass="play-button" fx:id="playButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#startLight" text="PLAY" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="CENTER">
+        <Button fx:id="playButton" maxHeight="36.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#startLight" styleClass="play-button" text="PLAY" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="2" GridPane.valignment="CENTER">
             <font>
-                <Font name="Arial Bold" size="12.0" />
+                <Font name="Arial Bold" size="13.0" />
             </font>
             <padding>
                 <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
             </padding>
         </Button>
-        <Button styleClass="reset-button" fx:id="resetButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#resetArea" prefHeight="30.0" prefWidth="122.0" text="RESET" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="TOP">
+        <Button fx:id="resetButton" maxHeight="36.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#resetArea" prefHeight="36.0" prefWidth="179.0" styleClass="reset-button" text="RESET" textFill="WHITE" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="TOP">
             <font>
-                <Font name="Arial Bold" size="12.0" />
+                <Font name="Arial Bold" size="13.0" />
             </font>
             <padding>
                 <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
             </padding>
         </Button>
-        <Label fx:id="levelLabel" prefHeight="20.0" prefWidth="140.0" text="Level : 0" textFill="#f8f9fa" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+        <Label fx:id="levelLabel" prefHeight="24.0" prefWidth="160.0" text="Level : 0" textFill="#f8f9fa" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
             <font>
                 <Font name="Arial Black" size="18.0" />
             </font>
         </Label>
-        <Label fx:id="timeLabel" contentDisplay="CENTER" prefHeight="20.0" prefWidth="140.0" text="Time : 0.0s" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+        <Label fx:id="timeLabel" contentDisplay="CENTER" prefHeight="24.0" prefWidth="160.0" text="Time : 0.0s" textFill="#f8f9fa" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
             <font>
                 <Font name="Arial Black" size="18.0" />
             </font>
         </Label>
-        <Label fx:id="toolBoxLabel" alignment="CENTER" prefHeight="39.0" prefWidth="154.0" style="-fx-background-color: #4A7FB5;" text="Tool Box" textFill="#f8f9fa" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+        <Label fx:id="toolBoxLabel" alignment="CENTER" maxWidth="1.7976931348623157E308" prefHeight="38.0" prefWidth="179.0" styleClass="bar-pane" text="Tool Box" textFill="#f8f9fa" GridPane.columnIndex="2" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
             <font>
                 <Font name="Arial Black" size="18.0" />
             </font>
@@ -94,20 +93,20 @@
                 <Insets bottom="2.0" />
             </GridPane.margin>
         </Label>
-        <Pane fx:id="placementPane" prefHeight="314.0" prefWidth="255.0" GridPane.columnSpan="2" GridPane.rowIndex="1" GridPane.rowSpan="3">
+        <Pane fx:id="placementPane" maxHeight="540.0" maxWidth="540.0" minHeight="540.0" minWidth="540.0" prefHeight="540.0" prefWidth="540.0" GridPane.columnSpan="2" GridPane.rowIndex="1" GridPane.rowSpan="3">
             <children>
-                <Canvas fx:id="canvas" height="350.0" width="350.0" />
+                <Canvas fx:id="canvas" height="540.0" width="540.0" />
                 <Circle fx:id="photon" fill="YELLOW" mouseTransparent="true" radius="5.0" stroke="BLACK" visible="false" />
             </children>
         </Pane>
         <HBox spacing="5.0" GridPane.columnIndex="2" GridPane.rowIndex="4">
             <children>
-                <Button styleClass="return-button" fx:id="returnButton" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#returnToLevelSelect" prefHeight="30.0" prefWidth="74.0" text="RETURN" textFill="WHITE" HBox.hgrow="ALWAYS">
+                <Button fx:id="returnButton" maxHeight="36.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onMouseClicked="#returnToLevelSelect" prefHeight="36.0" prefWidth="86.0" styleClass="return-button" text="RETURN" textFill="WHITE" HBox.hgrow="ALWAYS">
                     <font>
                         <Font name="Arial Bold" size="12.0" />
                     </font>
                 </Button>
-                <Button styleClass="menu-button" fx:id="nextButton" disable="true" maxHeight="32.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#nextLevelAlert" prefHeight="30.0" prefWidth="74.0" text="NEXT" textFill="WHITE" HBox.hgrow="ALWAYS">
+                <Button fx:id="nextButton" disable="true" maxHeight="36.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#nextLevelAlert" prefHeight="36.0" prefWidth="86.0" styleClass="menu-button" text="NEXT" textFill="WHITE" HBox.hgrow="ALWAYS">
                     <font>
                         <Font name="Arial Bold" size="12.0" />
                     </font>
@@ -115,9 +114,6 @@
             </children>
         </HBox>
     </children>
-    <opaqueInsets>
-        <Insets />
-    </opaqueInsets>
     <padding>
         <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
     </padding>
