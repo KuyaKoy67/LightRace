@@ -3,6 +3,11 @@ package carl.lightrace;
 import javafx.geometry.Point2D;
 import lombok.Getter;
 
+/**
+ * A rectangle of water or glass. Light bends (refracts) when it goes in or
+ * out of the block, and it travels slower inside.
+ * Getters are made by Lombok's @Getter.
+ */
 @Getter
 public class ElementBlock {
     private Point2D position;
@@ -11,6 +16,14 @@ public class ElementBlock {
     private double refractiveIndex; // e.g., 1.33 for water, 1.50 for glass
     private String blockType;       // "Water" or "Glass"
 
+    /**
+     * Makes a block.
+     * @param position the center of the block
+     * @param width the width of the block
+     * @param height the height of the block
+     * @param refractiveIndex how much the block bends light (1.33 water, 1.50 glass)
+     * @param blockType the name of the material, such as "Water" or "Glass"
+     */
     public ElementBlock(Point2D position, double width, double height, double refractiveIndex, String blockType) {
         this.position = position;
         this.width = width;
@@ -20,11 +33,10 @@ public class ElementBlock {
     }
 
     /**
-     * calculates where the ray intersects the bounding box of the block.
-     *
-     * @param origin ray origin point
-     * @param direction normalized ray direction vector
-     * @return distance t to the entry hit point, or Double.POSITIVE_INFINITY if no intersection
+     * Finds where a beam hits the block's box.
+     * @param origin where the beam starts
+     * @param direction the beam's direction (unit vector)
+     * @return the distance to the hit, or infinity if the beam misses
      */
     public double intersect(Point2D origin, Point2D direction) {
         double minX = position.getX() - width / 2.0;
@@ -68,7 +80,10 @@ public class ElementBlock {
     }
 
     /**
-     * Determines the outward surface normal at a specific hit point on the block's boundary.
+     * Finds which way the block's edge faces at a hit point.
+     * The result points away from the block.
+     * @param hitPoint a point on the edge of the block
+     * @return a unit vector pointing out of the block
      */
     public Point2D getNormalAt(Point2D hitPoint) {
         double minX = position.getX() - width / 2.0;
@@ -86,10 +101,11 @@ public class ElementBlock {
     }
 
     /**
-     * uses Snell's law to refract incoming light beams
-     * @param direction incoming unit direction vector of the beam
-     * @param hitPoint exact contact point on the block boundary
-     * @return refracted unit vector, or reflected vector if TIR occurs
+     * Bends a beam using Snell's law as it enters or leaves the block.
+     * If the beam cannot get out (total internal reflection), it bounces instead.
+     * @param direction the beam's direction before the hit (unit vector)
+     * @param hitPoint where the beam hit the block's edge
+     * @return the beam's new direction (unit vector)
      */
     public Point2D refract(Point2D direction, Point2D hitPoint) {
         Point2D normal = getNormalAt(hitPoint);

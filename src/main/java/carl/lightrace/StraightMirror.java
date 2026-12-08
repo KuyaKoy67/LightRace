@@ -6,25 +6,41 @@ package carl.lightrace;
 
 import javafx.geometry.Point2D;
 /**
+ * A flat mirror. Light bounces off it like a ball off a wall.
  *
  * @author carln
  */
 public class StraightMirror extends Mirror {
 
+    /**
+     * Makes a straight mirror.
+     *
+     * @param position the middle of the mirror
+     * @param angle the direction of the surface, in radians
+     * @param length the length of the mirror
+     */
     public StraightMirror(Point2D position, double angle, double length) {
         super(position, angle, length);
     }
 
+    /**
+     * Makes a new straight mirror with the same length, but at a new position and angle.
+     *
+     * @param newPosition the new middle of the mirror
+     * @param newAngle the new angle, in radians
+     * @return the new mirror
+     */
     @Override
     public Mirror copy(Point2D newPosition, double newAngle) {
         return new StraightMirror(newPosition, newAngle, length);
     }
 
     /**
-     * intersection method for straight mirrors
-     * @param origin ray origin point
-     * @param direction normalized ray direction vector
-     * @return the distance t
+     * Finds where a beam hits the mirror.
+     *
+     * @param origin where the beam starts
+     * @param direction the beam's direction (unit vector)
+     * @return the distance to the hit, or infinity if the beam misses
      */
     @Override
     public double intersect(Point2D origin, Point2D direction) {
@@ -47,19 +63,20 @@ public class StraightMirror extends Mirror {
     }
 
     /**
-     * helper method for intersection that crosses two vectors
+     * Crosses two vectors. Used to find where a beam meets the mirror.
+     *
      * @param a the first vector
      * @param b the second vector
-     * @return the resulting distance
+     * @return the cross product value
      */
     private double cross(Point2D a, Point2D b) {
         return a.getX() * b.getY() - a.getY() * b.getX();
     }
 
     /**
-     * Helper method that gets the mirror's unit normal, computed from
-     * the angle. For now, this will be used for straight mirrors only.
-     * @return the unit vector of the normal
+     * Gets the direction that sticks straight out from the mirror's surface.
+     *
+     * @return the unit normal vector
      */
     private Point2D getNormal() {
         double normalAngle = angle + Math.PI / 2;
@@ -67,10 +84,11 @@ public class StraightMirror extends Mirror {
     }
 
     /**
-     * reflect method for straight mirrors. It uses the physics formula 
-     * r = d - 2(d * n)n using the methods from Point2D.
-     * @param direction the direction vector unit in Point2D
-     * @return the reflected direction vector unit in Point2D
+     * Bounces a beam off the mirror using r = d - 2(d . n)n.
+     *
+     * @param direction the beam's direction before the hit (unit vector)
+     * @param hitPoint where the beam touched the mirror
+     * @return the beam's direction after the bounce (unit vector)
      */
     @Override
     public Point2D reflect(Point2D direction, Point2D hitPoint) {

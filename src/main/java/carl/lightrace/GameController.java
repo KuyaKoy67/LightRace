@@ -32,6 +32,10 @@ import javafx.scene.shape.StrokeLineJoin;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+/**
+ * Controls the game screen. It draws the grid, lets the player place and
+ * move mirrors, aims the laser, and starts the beam animation.
+ */
 public class GameController implements Initializable {
     @FXML private Canvas canvas;
     @FXML private Circle photon;
@@ -67,14 +71,28 @@ public class GameController implements Initializable {
     private double laserAngle;
     private boolean levelCompleted = false;
 
+    /**
+     * Chooses which level will be played.
+     * @param index the level number minus one (level 1 is index 0)
+     */
     public static void setLevel(int index) {
         levelSystem.setCurrentLevelIndex(index);
     }
 
+    /**
+     * Works out how much to shrink or grow the level so it fits the canvas.
+     * @return the scale between level units and screen pixels
+     */
     private double getScale() {
         return canvas.getWidth() / levelSystem.getCurrentLevel().getGridWidth();
     }
 
+    /**
+     * Runs when the game screen opens. Sets up the toolbox, mouse controls,
+     * the angle slider and the background animation.
+     * @param location the location of the screen file (not used)
+     * @param resources the screen's resources (not used)
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         placementPane.setClip(new Rectangle(canvas.getWidth(), canvas.getHeight()));
@@ -147,6 +165,11 @@ public class GameController implements Initializable {
         ambientTimer = new AnimationTimer() {
             private long last = 0;
 
+            /**
+             * Runs on every screen refresh. Keeps track of time for the pulsing goal
+             * and redraws the screen when the beam is not playing.
+             * @param now the current time in nanoseconds
+             */
             @Override
             public void handle(long now) {
                 if (last == 0) {
@@ -166,10 +189,20 @@ public class GameController implements Initializable {
         loadLevelUI();
     }
 
+    /**
+     * Turns a name shown in the toolbox into the tool's internal name.
+     * @param displayName the name shown in the toolbox
+     * @return the tool's internal name
+     */
     private String toolKey(String displayName) {
         return CURVED_NAME.equals(displayName) ? CURVED_TOOL : STRAIGHT_TOOL;
     }
 
+    /**
+     * Counts how many mirrors of one kind the player has placed.
+     * @param tool the internal name of the tool
+     * @return the number of placed mirrors of that kind
+     */
     private int placedCount(String tool) {
         int count = 0;
         for (Mirror m : mirrors) {
@@ -180,10 +213,19 @@ public class GameController implements Initializable {
         return count;
     }
 
+    /**
+     * Finds which tool a mirror belongs to.
+     * @param m the mirror
+     * @return the internal name of the tool
+     */
     private String toolOf(Mirror m) {
         return m instanceof CurvedMirror ? CURVED_TOOL : STRAIGHT_TOOL;
     }
 
+    /**
+     * Fills the toolbox with the tools this level allows, and shows how many of
+     * each are left.
+     */
     private void syncToolbox() {
         toolBoxListView.getItems().clear();
         Level level = levelSystem.getCurrentLevel();
@@ -195,6 +237,11 @@ public class GameController implements Initializable {
         }
 
         toolBoxListView.setCellFactory(list -> new ListCell<>() {
+            /**
+             * Draws one row of the toolbox: a small picture of the mirror and how many are left.
+             * @param item the name of the tool in this row
+             * @param empty true if the row has nothing in it
+             */
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -236,6 +283,12 @@ public class GameController implements Initializable {
         });
     }
 
+    /**
+     * Tries to place a new mirror on the grid. Shows a message if it is not allowed.
+     * @param tool the internal name of the tool being placed
+     * @param x the x position on the grid
+     * @param y the y position on the grid
+     */
     private void placeMirror(String tool, double x, double y) {
         if (playButton.isDisable()) {
             return;
@@ -263,6 +316,12 @@ public class GameController implements Initializable {
         changed();
     }
 
+    /**
+     * Swaps a mirror for an updated copy (for example after moving or turning it),
+     * but only if the new one is in a valid spot.
+     * @param old the mirror to replace
+     * @param updated the new version of the mirror
+     */
     private void replace(Mirror old, Mirror updated) {
         if (placementError(updated, old) != null) {
             return;
@@ -276,12 +335,23 @@ public class GameController implements Initializable {
         changed();
     }
 
+    /**
+     * Checks if a mirror can be put where it is.
+     * @param m the mirror to check
+     * @param ignore a mirror to skip during the check (the old version when moving), or null
+     * @return a message that explains the problem, or null if it is fine
+     */
     private String placementError(Mirror m, Mirror ignore) {
         List<Mirror> others = new ArrayList<>(mirrors);
         others.remove(ignore);
         return PlacementValidator.validateMirror(m, levelSystem.getCurrentLevel(), others);
     }
 
+    /**
+     * Finds the player's mirror at a point, if there is one.
+     * @param p the point on the grid
+     * @return the mirror that is close enough to the point, or null
+     */
     private Mirror mirrorAt(Point2D p) {
         double hitRadius = 14.0 / getScale();
         for (Mirror m : mirrors) {
@@ -292,12 +362,19 @@ public class GameController implements Initializable {
         return null;
     }
 
+    /**
+     * Gets every mirror in play: the ones the level starts with and the ones the player placed.
+     * @return all the mirrors
+     */
     private List<Mirror> allMirrors() {
         List<Mirror> all = new ArrayList<>(levelSystem.getCurrentLevel().getInitialMirrors());
         all.addAll(mirrors);
         return all;
     }
 
+    /**
+     * Called whenever something changes. Clears the old beam and redraws the screen.
+     */
     private void changed() {
         toolBoxListView.refresh();
         beamPath = null;
@@ -306,11 +383,17 @@ public class GameController implements Initializable {
         redraw();
     }
 
+    /**
+     * Updates the angle text and slider to match the laser's angle.
+     */
     private void updateAngleDisplay() {
         angleLabel.setText(String.format("%.1f°", laserAngle));
         angleSlider.setValue(laserAngle);
     }
 
+    /**
+     * Sets the laser's angle back to the level's starting direction.
+     */
     private void resetAngle() {
         Level level = levelSystem.getCurrentLevel();
         laserAngle = Math.toDegrees(Math.atan2(-level.getSourceDirY(), level.getSourceDirX()));
@@ -320,6 +403,10 @@ public class GameController implements Initializable {
         }
     }
 
+    /**
+     * Points the laser toward the mouse.
+     * @param e the mouse event with the mouse position
+     */
     private void aimLaser(MouseEvent e) {
         if (playButton.isDisable()) {
             return;
@@ -344,6 +431,10 @@ public class GameController implements Initializable {
         changed();
     }
 
+    /**
+     * Resets the screen for the current level: stops any beam, turns the buttons
+     * back on, and updates the level label.
+     */
     private void loadLevelUI() {
         if (animator != null) {
             animator.stop();
@@ -358,6 +449,10 @@ public class GameController implements Initializable {
         changed();
     }
 
+    /**
+     * Fires the laser. Calculates the beam's path and plays the animation.
+     * @param e the button click event
+     */
     @FXML
     void startLight(ActionEvent e) {
         loadLevelUI();
@@ -388,6 +483,12 @@ public class GameController implements Initializable {
         animator = new BeamAnimator(fullPath, level.getInitialBlocks(), goal, level.getGoalRad(),
                 level.getGridWidth(), level.getGridHeight(), speedScale,
                 new BeamAnimator.Listener() {
+
+                    /**
+                     * Called every frame. Moves the light dot to the tip of the beam and updates the timer.
+                     * @param drawn the points of the beam drawn so far
+                     * @param elapsed seconds since the beam started
+                     */
                     @Override
                     public void onFrame(List<Point2D> drawn, double elapsed) {
                         beamPath = drawn;
@@ -398,6 +499,12 @@ public class GameController implements Initializable {
                         redraw();
                     }
 
+                    /**
+                     * Called when the beam stops. Shows whether the goal was reached, the beam
+                     * was blocked, or it missed.
+                     * @param goalReached true if the beam touched the goal
+                     * @param elapsed total seconds the beam travelled
+                     */
                     @Override
                     public void onFinished(boolean goalReached, double elapsed) {
                         playButton.setDisable(false);
@@ -421,6 +528,10 @@ public class GameController implements Initializable {
         animator.start();
     }
 
+    /**
+     * Removes all mirrors the player placed and resets the laser angle.
+     * @param e the button click event
+     */
     @FXML
     void resetArea(ActionEvent e) {
         mirrors.clear();
@@ -428,6 +539,11 @@ public class GameController implements Initializable {
         loadLevelUI();
     }
 
+    /**
+     * Stops everything and goes back to the level select screen.
+     * @param e the mouse event
+     * @throws IOException if the level select screen cannot be loaded
+     */
     @FXML
     void returnToLevelSelect(MouseEvent e) throws IOException {
         if (animator != null) {
@@ -439,11 +555,19 @@ public class GameController implements Initializable {
         App.setRoot("LevelSelectWindow");
     }
 
+    /**
+     * Asks the player if they want to go to the next level.
+     * @param e the button click event
+     */
     @FXML
     void nextLevelAlert(ActionEvent e) {
         askNextLevel();
     }
 
+    /**
+     * Shows a Yes/No question about moving to the next level.
+     * On the last level, it shows a congratulations message instead.
+     */
     private void askNextLevel() {
         if (levelSystem.getCurrentIndex() >= levelSystem.getTotalLevels() - 1) {
             showMessage("Congratulations, you finished the last level!");
@@ -465,6 +589,9 @@ public class GameController implements Initializable {
         alert.show();
     }
 
+    /**
+     * Stops the animations and opens the next level.
+     */
     private void goToNextLevel() {
         if (animator != null) {
             animator.stop();
@@ -481,6 +608,10 @@ public class GameController implements Initializable {
         }
     }
 
+    /**
+     * Shows a small pop-up message.
+     * @param message the text to show
+     */
     private void showMessage(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setHeaderText(null);
@@ -488,6 +619,11 @@ public class GameController implements Initializable {
         alert.show();
     }
 
+    /**
+     * Draws a mirror as lines along its shape.
+     * @param gc the tool used to draw on the canvas
+     * @param m the mirror to draw
+     */
     private void drawMirror(GraphicsContext gc, Mirror m) {
         List<Point2D> outline = m.getOutline();
         for (int i = 0; i < outline.size() - 1; i++) {
@@ -496,6 +632,9 @@ public class GameController implements Initializable {
         }
     }
 
+    /**
+     * Draws everything: the grid, blocks, walls, goal, laser, mirrors and beam.
+     */
     private void redraw() {
         Level level = levelSystem.getCurrentLevel();
         double scale = getScale();

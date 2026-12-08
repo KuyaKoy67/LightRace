@@ -8,18 +8,24 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Builds all 10 levels and keeps track of which one is being played.
+ */
 public class LevelSystem {
     private final List<Level> levels = new ArrayList<>();
 
     @Getter
     private int currentIndex = 0;
 
+    /**
+     * Makes the level system and builds all the levels.
+     */
     public LevelSystem() {
         initializeLevels();
     }
 
     /**
-     * Initializes Levels 1-9 and Level 10 (900x900 grand finale).
+     * Builds Levels 1-9 and Level 10 (the 900x900 grand finale) and adds them to the list.
      */
     private void initializeLevels() {
         List<Mirror> level1Mirrors = new ArrayList<>();
@@ -305,6 +311,11 @@ public class LevelSystem {
         levels.add(level10);
     }
 
+    /**
+     * Gets the level that is being played.
+     *
+     * @return the current level, or null if there is none
+     */
     public Level getCurrentLevel() {
         if (levels.isEmpty() || currentIndex < 0 || currentIndex >= levels.size()) {
             return null;
@@ -312,6 +323,11 @@ public class LevelSystem {
         return levels.get(currentIndex);
     }
 
+    /**
+     * Moves to the next level.
+     *
+     * @return true if it moved, false if this was the last level
+     */
     public boolean nextLevel() {
         if (currentIndex < levels.size() - 1) {
             currentIndex++;
@@ -320,6 +336,11 @@ public class LevelSystem {
         return false;
     }
 
+    /**
+     * Moves back to the previous level.
+     *
+     * @return true if it moved, false if this was the first level
+     */
     public boolean previousLevel() {
         if (currentIndex > 0) {
             currentIndex--;
@@ -328,16 +349,31 @@ public class LevelSystem {
         return false;
     }
 
+    /**
+     * Jumps to a level. Does nothing if the index is not valid.
+     *
+     * @param index the level number minus one (level 1 is index 0)
+     */
     public void setCurrentLevelIndex(int index) {
         if (index >= 0 && index < levels.size()) {
             currentIndex = index;
         }
     }
 
+    /**
+     * Gets how many levels there are.
+     *
+     * @return the number of levels
+     */
     public int getTotalLevels() {
         return levels.size();
     }
 
+    /**
+     * Gets all the levels. The list cannot be changed.
+     *
+     * @return a read-only list of levels
+     */
     public List<Level> getLevels() {
         return Collections.unmodifiableList(levels);
     }

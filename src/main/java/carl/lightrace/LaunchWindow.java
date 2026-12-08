@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
 package carl.lightrace;
 
 import java.io.IOException;
@@ -15,23 +11,33 @@ import javafx.scene.control.Alert;
 import javafx.scene.input.MouseEvent;
 
 /**
- * FXML Controller class
- *
+ * Controls the first screen of the game, where the player can start or read the guide.
  * @author carln
  */
 public class LaunchWindow implements Initializable {
 
     /**
-     * Initializes the controller class.
+     * Runs when the screen opens. Nothing needs to be set up here.
+     * @param url the location of the screen file (not used)
+     * @param rb the screen's resources (not used)
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
     }
 
+    /**
+     * Goes to the level select screen.
+     * @param mouseEvent the mouse click
+     * @throws IOException if the level select screen cannot be loaded
+     */
     public void enterLevels(MouseEvent mouseEvent) throws IOException {
         App.setRoot("LevelSelectWindow");
     }
 
+    /**
+     * Shows a pop-up that explains the controls.
+     * @param e the button click event
+     */
     @FXML
     void showGuide(ActionEvent e) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
