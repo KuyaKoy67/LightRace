@@ -172,7 +172,7 @@ mvn test
 
 | Team member | Main contributions |
 |-------------|--------------------|
-| **Roshan Lourdusamy** | Level and LevelSystem (game data and the 10 level designs), PlacementValidator, BeamAnimator (AnimationTimer beam animation), unit tests, and the project documentation (README and report). [add anything else] |
+| **Roshan Lourdusamy** | Level and LevelSystem (game data and the 10 level designs), PlacementValidator, BeamAnimator (AnimationTimer beam animation), unit tests, and the project documentation (README and report). 
 | **Carl Nathan Santos** | Mirror and StraightMirror (reflection), LaunchWindow. [add anything else, for example CurvedMirror, ElementBlock, PhysicsEngine, GameController, FXML screens, CSS] |
 | **Benjamin Elli Cunanan** | [add: for example the beam / refraction work, GameController, Trello board management, level testing] |
 
