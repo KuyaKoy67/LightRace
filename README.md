@@ -4,10 +4,9 @@
 
 > Course project for **420-SF3-RE Program Development in a Graphical Environment** (Fall 2026), Prof. Nagat Drawel.
 
-![LightRace gameplay](docs/screenshots/gameplay.png)
-<!-- TODO: add a screenshot to docs/screenshots/gameplay.png (a level in progress with the beam drawn) -->
 
----
+<img width="555" height="501" alt="image" src="https://github.com/user-attachments/assets/9bfd133f-9627-4136-80c4-fe6f6cded432" />
+
 
 ## Table of Contents
 
@@ -38,11 +37,11 @@
 
 | Tool | Version |
 |------|---------|
-| JDK | 22 or newer (we developed with JDK 26) |
+| JDK | 25 or newer (the project is compiled for Java 25) |
 | Apache Maven | 3.9 or newer |
-| JavaFX | Downloaded automatically by Maven |
-| Lombok | Downloaded automatically by Maven |
-| JUnit 5 | Downloaded automatically by Maven (tests only) |
+| JavaFX | 25.0.1 (downloaded automatically by Maven) |
+| Lombok | 1.18.48 (downloaded automatically by Maven) |
+| JUnit 5 | 5.10.2 (downloaded automatically by Maven, tests only) |
 
 An IDE such as **NetBeans** or IntelliJ IDEA is helpful but not required. If you use an IDE, make sure **annotation processing is enabled**, because the project uses Lombok's `@Getter`.
 
@@ -58,7 +57,6 @@ cd LightRace
 # 2. Run the game
 mvn clean javafx:run
 ```
-<!-- TODO: confirm the exact command matches the plugin in your pom.xml (javafx-maven-plugin). -->
 
 ### Option 2: From an IDE (NetBeans / IntelliJ)
 
@@ -171,7 +169,6 @@ mvn test
 
 ## Teamwork Summary
 
-<!-- TODO: edit this table so it matches who really did what. -->
 
 | Team member | Main contributions |
 |-------------|--------------------|
